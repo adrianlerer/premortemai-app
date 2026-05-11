@@ -10,395 +10,204 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root {
-  --bg:       hsl(45,12%,97%);
-  --bg2:      hsl(40,14%,98%);
-  --border:   hsl(35,10%,83%);
-  --border2:  hsl(35,10%,73%);
-  --text:     hsl(36,18%,13%);
-  --muted:    hsl(36,8%,45%);
-  --muted2:   hsl(36,8%,60%);
-  --surface:  hsl(38,10%,92%);
-  --primary:  hsl(184,97%,22%);
-  --primary-fg: #fff;
-  --primary-hover: hsl(184,97%,18%);
-  --primary-light: hsl(184,30%,90%);
-  --primary-lighter: hsl(184,30%,95%);
-  --risk-high:   hsl(0,72%,45%);
-  --risk-high-bg:hsl(0,72%,95%);
-  --risk-med:    hsl(34,85%,47%);
-  --risk-med-bg: hsl(34,85%,95%);
-  --risk-low:    hsl(142,55%,38%);
-  --risk-low-bg: hsl(142,55%,95%);
-  --radius: 10px;
-  --radius-sm: 6px;
-  --radius-lg: 14px;
-  --shadow: 0 1px 3px rgba(36,31,21,.08), 0 1px 2px rgba(36,31,21,.05);
-  --shadow-md: 0 4px 12px rgba(36,31,21,.1), 0 2px 4px rgba(36,31,21,.06);
+  --bg:hsl(45,12%,97%);--bg2:hsl(40,14%,98%);--border:hsl(35,10%,83%);--border2:hsl(35,10%,73%);
+  --text:hsl(36,18%,13%);--muted:hsl(36,8%,45%);--muted2:hsl(36,8%,60%);--surface:hsl(38,10%,92%);
+  --primary:hsl(184,97%,22%);--primary-fg:#fff;--primary-hover:hsl(184,97%,18%);
+  --primary-light:hsl(184,30%,90%);--primary-lighter:hsl(184,30%,95%);
+  --risk-high:hsl(0,72%,45%);--risk-high-bg:hsl(0,72%,95%);
+  --risk-med:hsl(34,85%,47%);--risk-med-bg:hsl(34,85%,95%);
+  --risk-low:hsl(142,55%,38%);--risk-low-bg:hsl(142,55%,95%);
+  --ferriss:#6d28d9;--ferriss-bg:#ede9fe;--ferriss-light:#f5f3ff;
+  --radius:10px;--radius-sm:6px;--radius-lg:14px;
+  --shadow:0 1px 3px rgba(36,31,21,.08),0 1px 2px rgba(36,31,21,.05);
+  --shadow-md:0 4px 12px rgba(36,31,21,.1),0 2px 4px rgba(36,31,21,.06);
 }
 *{box-sizing:border-box;margin:0;padding:0;}
-body{
-  font-family:'DM Sans',system-ui,sans-serif;
-  background:var(--bg);color:var(--text);
-  min-height:100vh;font-size:14px;line-height:1.5;
-}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5;}
 .app{max-width:720px;margin:0 auto;padding:0 16px 80px;}
-
-/* NAV */
-.nav{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:16px 0 14px;margin-bottom:28px;
-  border-bottom:1px solid var(--border);
-}
-.nav-logo{
-  display:flex;align-items:center;gap:8px;
-  font-weight:700;font-size:16px;letter-spacing:-.3px;
-  color:var(--text);text-decoration:none;cursor:pointer;
-}
-.logo-icon{
-  width:28px;height:28px;background:var(--primary);
-  border-radius:7px;display:flex;align-items:center;
-  justify-content:center;flex-shrink:0;
-}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0 14px;margin-bottom:28px;border-bottom:1px solid var(--border);}
+.nav-logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;letter-spacing:-.3px;color:var(--text);text-decoration:none;cursor:pointer;}
+.logo-icon{width:28px;height:28px;background:var(--primary);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .logo-icon svg{width:16px;height:16px;}
 .nav-actions{display:flex;gap:6px;}
-.btn-ghost{
-  background:transparent;border:1px solid var(--border);color:var(--muted);
-  border-radius:var(--radius-sm);padding:6px 12px;
-  font-size:13px;font-family:inherit;cursor:pointer;
-  transition:all .15s;display:inline-flex;align-items:center;gap:5px;
-  font-weight:500;
-}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:var(--radius-sm);padding:6px 12px;font-size:13px;font-family:inherit;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:5px;font-weight:500;}
 .btn-ghost:hover{border-color:var(--border2);color:var(--text);background:var(--surface);}
-
-/* PROGRESS BAR */
-.progress-bar{
-  display:flex;gap:0;margin-bottom:28px;
-  background:var(--surface);border-radius:var(--radius-sm);
-  padding:3px;overflow:hidden;
-}
-.progress-step{
-  flex:1;text-align:center;padding:7px 4px;font-size:11px;font-weight:500;
-  color:var(--muted2);border-radius:4px;cursor:default;transition:all .2s;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
+.progress-bar{display:flex;gap:0;margin-bottom:28px;background:var(--surface);border-radius:var(--radius-sm);padding:3px;overflow:hidden;}
+.progress-step{flex:1;text-align:center;padding:7px 2px;font-size:10px;font-weight:500;color:var(--muted2);border-radius:4px;cursor:default;transition:all .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .progress-step.active{background:var(--primary);color:#fff;}
+.progress-step.active.ferriss-step{background:var(--ferriss);}
 .progress-step.done{color:var(--primary);font-weight:600;}
-
-/* SCREENS */
-.screen{display:none;}
-.screen.active{display:block;}
-
-/* HERO */
-.hero{
-  background:var(--bg2);border:1px solid var(--border);
-  border-radius:var(--radius-lg);padding:36px 32px;
-  margin-bottom:20px;text-align:center;
-}
-.hero-badge{
-  display:inline-block;background:var(--primary-light);color:var(--primary);
-  font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;
-  margin-bottom:16px;letter-spacing:.3px;text-transform:uppercase;
-}
+.screen{display:none;}.screen.active{display:block;}
+.hero{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:36px 32px;margin-bottom:20px;text-align:center;}
+.hero-badge{display:inline-block;background:var(--primary-light);color:var(--primary);font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;margin-bottom:16px;letter-spacing:.3px;text-transform:uppercase;}
+.hero-badge.ferriss{background:var(--ferriss-bg);color:var(--ferriss);}
 .hero-title{font-size:26px;font-weight:700;letter-spacing:-.4px;margin-bottom:8px;line-height:1.2;}
-.hero-sub{color:var(--muted);font-size:15px;line-height:1.6;max-width:420px;margin:0 auto 24px;}
-.hero-steps{
-  display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:24px;
-}
-.hero-step{
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:var(--radius-sm);padding:6px 12px;font-size:12px;
-  color:var(--muted);display:flex;align-items:center;gap:5px;
-}
-.hero-step-num{
-  width:16px;height:16px;border-radius:50%;background:var(--primary);
-  color:#fff;display:flex;align-items:center;justify-content:center;
-  font-size:9px;font-weight:700;flex-shrink:0;
-}
-
-/* CARDS */
-.card{
-  background:var(--bg2);border:1px solid var(--border);
-  border-radius:var(--radius);padding:20px;margin-bottom:14px;
-  box-shadow:var(--shadow);
-}
+.hero-sub{color:var(--muted);font-size:15px;line-height:1.6;max-width:480px;margin:0 auto 24px;}
+.hero-steps{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:24px;}
+.hero-step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 12px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;}
+.hero-step-num{width:16px;height:16px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;}
+.hero-step-num.f{background:var(--ferriss);}
+.methods-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;text-align:left;}
+.method-card{border-radius:var(--radius);padding:14px;border:1px solid var(--border);}
+.method-card.klein{background:var(--primary-lighter);border-color:var(--primary-light);}
+.method-card.ferriss{background:var(--ferriss-light);border-color:#ddd6fe;}
+.method-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;}
+.method-label.klein{color:var(--primary);}
+.method-label.ferriss{color:var(--ferriss);}
+.method-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:14px;box-shadow:var(--shadow);}
 .card-title{font-weight:700;font-size:16px;margin-bottom:2px;letter-spacing:-.2px;}
 .card-desc{color:var(--muted);font-size:13px;margin-bottom:18px;line-height:1.6;}
-
-/* FORM */
 .field{margin-bottom:16px;}
-.label{
-  display:block;font-size:12px;font-weight:600;color:var(--muted);
-  margin-bottom:6px;letter-spacing:.3px;text-transform:uppercase;
-}
-.input,.textarea,.select{
-  width:100%;background:var(--bg);border:1px solid var(--border);
-  border-radius:var(--radius-sm);color:var(--text);font-size:14px;
-  padding:9px 12px;font-family:inherit;transition:border-color .15s;
-  outline:none;
-}
+.label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;letter-spacing:.3px;text-transform:uppercase;}
+.input,.textarea,.select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:14px;padding:9px 12px;font-family:inherit;transition:border-color .15s;outline:none;}
 .input:focus,.textarea:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-light);}
 .textarea{resize:vertical;min-height:88px;line-height:1.6;}
 .select{cursor:pointer;-webkit-appearance:none;}
 .input-hint{font-size:11px;color:var(--muted2);margin-top:4px;}
-.input-row{display:flex;gap:8px;align-items:flex-end;}
-.input-row .input{flex:1;}
-
-/* BUTTONS */
-.btn-primary{
-  background:var(--primary);color:var(--primary-fg);border:none;
-  border-radius:var(--radius-sm);padding:10px 20px;
-  font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;
-  transition:background .15s;display:inline-flex;align-items:center;gap:7px;
-}
-.btn-primary:hover{background:var(--primary-hover);}
-.btn-primary:disabled{opacity:.45;cursor:not-allowed;}
-.btn-secondary{
-  background:var(--bg);color:var(--muted);border:1px solid var(--border);
-  border-radius:var(--radius-sm);padding:9px 18px;
-  font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;
-  transition:all .15s;display:inline-flex;align-items:center;gap:6px;
-}
+.input-row{display:flex;gap:8px;align-items:flex-end;}.input-row .input{flex:1;}
+.btn-primary{background:var(--primary);color:var(--primary-fg);border:none;border-radius:var(--radius-sm);padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s;display:inline-flex;align-items:center;gap:7px;}
+.btn-primary:hover{background:var(--primary-hover);}.btn-primary:disabled{opacity:.45;cursor:not-allowed;}
+.btn-ferriss{background:var(--ferriss);color:#fff;border:none;border-radius:var(--radius-sm);padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s;display:inline-flex;align-items:center;gap:7px;}
+.btn-ferriss:hover{background:#5b21b6;}
+.btn-secondary{background:var(--bg);color:var(--muted);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 18px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s;display:inline-flex;align-items:center;gap:6px;}
 .btn-secondary:hover{border-color:var(--border2);color:var(--text);}
-.btn-danger{
-  background:var(--risk-high-bg);color:var(--risk-high);border:1px solid hsl(0,72%,88%);
-  border-radius:var(--radius-sm);padding:5px 10px;
-  font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s;
-}
+.btn-danger{background:var(--risk-high-bg);color:var(--risk-high);border:1px solid hsl(0,72%,88%);border-radius:var(--radius-sm);padding:5px 10px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s;}
 .btn-danger:hover{background:hsl(0,72%,90%);}
 .actions{display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap;}
-
-/* FAILURE MODE CARD */
-.mode-card{
-  background:var(--bg2);border:1px solid var(--border);
-  border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;
-  box-shadow:var(--shadow);transition:border-color .2s;
-}
-.mode-card:hover{border-color:var(--border2);}
-.mode-card.editing{border-color:var(--primary);}
+.mode-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;box-shadow:var(--shadow);transition:border-color .2s;}
+.mode-card:hover{border-color:var(--border2);}.mode-card.editing{border-color:var(--primary);}
 .mode-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;}
-.mode-num{
-  width:24px;height:24px;border-radius:50%;background:var(--primary-light);
-  color:var(--primary);display:flex;align-items:center;justify-content:center;
-  font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;
-}
+.mode-num{width:24px;height:24px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;}
 .mode-title{font-weight:600;font-size:14px;flex:1;line-height:1.4;}
 .mode-desc{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:8px;}
-.mode-desc-edit{
-  background:var(--bg);border:1px solid var(--border);
-  border-radius:4px;color:var(--text);font-size:13px;
-  padding:6px 8px;width:100%;font-family:inherit;outline:none;
-  resize:vertical;min-height:66px;line-height:1.6;
-}
+.mode-desc-edit{background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:13px;padding:6px 8px;width:100%;font-family:inherit;outline:none;resize:vertical;min-height:66px;line-height:1.6;}
 .mode-desc-edit:focus{border-color:var(--primary);}
-.mode-title-edit{
-  background:var(--bg);border:1px solid var(--border);
-  border-radius:4px;color:var(--text);font-size:14px;font-weight:600;
-  padding:4px 8px;width:100%;font-family:inherit;outline:none;margin-bottom:6px;
-}
+.mode-title-edit{background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:14px;font-weight:600;padding:4px 8px;width:100%;font-family:inherit;outline:none;margin-bottom:6px;}
 .mode-title-edit:focus{border-color:var(--primary);}
 .mode-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;}
 .mode-actions{display:flex;gap:6px;margin-top:10px;}
-
+/* PREVENIR / REPARAR */
+.pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.pr-box{background:var(--surface);border-radius:var(--radius-sm);padding:10px;}
+.pr-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;}
+.pr-label.prev{color:var(--risk-low);}
+.pr-label.rep{color:var(--risk-med);}
+.pr-text{font-size:12px;color:var(--muted);line-height:1.5;}
+.pr-edit{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:12px;padding:5px 7px;font-family:inherit;outline:none;resize:vertical;min-height:54px;line-height:1.5;}
+.pr-edit:focus{border-color:var(--ferriss);}
 /* BADGES */
-.badge{
-  font-size:11px;font-weight:600;padding:2px 8px;
-  border-radius:20px;letter-spacing:.1px;
-}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;letter-spacing:.1px;}
 .badge-high{background:var(--risk-high-bg);color:var(--risk-high);}
 .badge-med{background:var(--risk-med-bg);color:var(--risk-med);}
 .badge-low{background:var(--risk-low-bg);color:var(--risk-low);}
 .badge-primary{background:var(--primary-light);color:var(--primary);}
-
-/* ASSUMPTION BOX */
-.assumption-box{
-  background:var(--primary-lighter);border-left:2px solid var(--primary);
-  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
-  padding:8px 12px;margin-top:6px;font-size:12px;color:var(--muted);
-}
-.assumption-box strong{
-  color:var(--primary);display:block;font-size:10px;
-  margin-bottom:2px;text-transform:uppercase;letter-spacing:.4px;
-}
-.warning-item{
-  font-size:12px;color:var(--muted);padding:2px 0;
-  display:flex;align-items:flex-start;gap:5px;
-}
+.badge-ferriss{background:var(--ferriss-bg);color:var(--ferriss);}
+.assumption-box{background:var(--primary-lighter);border-left:2px solid var(--primary);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:8px 12px;margin-top:6px;font-size:12px;color:var(--muted);}
+.assumption-box strong{color:var(--primary);display:block;font-size:10px;margin-bottom:2px;text-transform:uppercase;letter-spacing:.4px;}
+.warning-item{font-size:12px;color:var(--muted);padding:2px 0;display:flex;align-items:flex-start;gap:5px;}
 .warning-item::before{content:'⚡';font-size:10px;margin-top:1px;flex-shrink:0;}
-
-/* LOADING */
-.loading-box{
-  background:var(--bg2);border:1px solid var(--border);
-  border-radius:var(--radius-lg);padding:48px 20px;
-  text-align:center;box-shadow:var(--shadow);
-}
-.spinner{
-  width:36px;height:36px;border:3px solid var(--surface);
-  border-top-color:var(--primary);border-radius:50%;
-  animation:spin .7s linear infinite;margin:0 auto 16px;
-}
+.loading-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:48px 20px;text-align:center;box-shadow:var(--shadow);}
+.spinner{width:36px;height:36px;border:3px solid var(--surface);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 16px;}
+.spinner.f{border-top-color:var(--ferriss);}
 @keyframes spin{to{transform:rotate(360deg);}}
 .loading-text{color:var(--text);font-size:15px;font-weight:600;margin-bottom:4px;}
 .loading-sub{color:var(--muted);font-size:13px;}
-
-/* PRIORITY */
 .rate-group{display:flex;gap:6px;margin-top:6px;}
-.rate-btn{
-  flex:1;padding:7px 4px;border:1px solid var(--border);
-  border-radius:var(--radius-sm);font-size:12px;font-weight:500;
-  background:var(--bg);color:var(--muted);cursor:pointer;
-  text-align:center;transition:all .15s;font-family:inherit;
-}
+.rate-btn{flex:1;padding:7px 4px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-weight:500;background:var(--bg);color:var(--muted);cursor:pointer;text-align:center;transition:all .15s;font-family:inherit;}
 .rate-btn:hover{border-color:var(--border2);color:var(--text);}
 .rate-btn.sel-5,.rate-btn.sel-4{background:var(--risk-high-bg);border-color:hsl(0,72%,80%);color:var(--risk-high);}
 .rate-btn.sel-3{background:var(--risk-med-bg);border-color:hsl(34,85%,80%);color:var(--risk-med);}
 .rate-btn.sel-2,.rate-btn.sel-1{background:var(--risk-low-bg);border-color:hsl(142,55%,80%);color:var(--risk-low);}
-.score-pill{
-  display:inline-block;padding:4px 10px;border-radius:20px;
-  font-size:12px;font-weight:700;margin-top:8px;
-}
+.score-pill{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-top:8px;}
 .score-high{background:var(--risk-high-bg);color:var(--risk-high);}
 .score-med{background:var(--risk-med-bg);color:var(--risk-med);}
 .score-low{background:var(--risk-low-bg);color:var(--risk-low);}
-
-/* ROUND ROBIN */
-.rr-card{
-  background:var(--bg2);border:2px solid var(--primary);
-  border-radius:var(--radius-lg);padding:28px;margin-bottom:16px;
-  text-align:center;box-shadow:var(--shadow-md);
-}
+.rr-card{background:var(--bg2);border:2px solid var(--primary);border-radius:var(--radius-lg);padding:28px;margin-bottom:16px;text-align:center;box-shadow:var(--shadow-md);}
 .rr-quote{font-size:17px;font-weight:600;line-height:1.5;margin-bottom:8px;}
 .rr-meta{font-size:13px;color:var(--muted);}
-.rr-counter{
-  font-family:'Geist Mono',monospace;font-size:13px;
-  color:var(--primary);margin-bottom:12px;
-}
-
+.rr-counter{font-family:'Geist Mono',monospace;font-size:13px;color:var(--primary);margin-bottom:12px;}
+/* FERRISS SCREENS */
+.fs-header{background:linear-gradient(135deg,var(--ferriss) 0%,#7c3aed 100%);color:#fff;border-radius:var(--radius-lg);padding:24px;margin-bottom:20px;}
+.fs-header-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;opacity:.75;margin-bottom:4px;}
+.fs-header-title{font-size:20px;font-weight:700;letter-spacing:-.3px;margin-bottom:4px;}
+.fs-header-sub{font-size:13px;opacity:.8;line-height:1.5;}
+.upside-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;box-shadow:var(--shadow);}
+.upside-header{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+.upside-num{width:24px;height:24px;border-radius:50%;background:var(--ferriss-bg);color:var(--ferriss);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.upside-title{font-weight:600;font-size:13px;color:var(--muted);flex:1;}
+.inaction-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;}
+.inaction-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;}
+.inaction-horizon{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--ferriss);margin-bottom:6px;}
+.asym-bar{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;}
+.asym-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.asym-label{font-size:12px;font-weight:600;width:120px;flex-shrink:0;}
+.asym-track{flex:1;height:8px;background:var(--surface);border-radius:4px;overflow:hidden;}
+.asym-fill{height:100%;border-radius:4px;transition:width .4s;}
+.asym-fill.risk{background:var(--risk-high);}
+.asym-fill.reward{background:var(--risk-low);}
+.asym-score{font-size:13px;font-weight:700;width:36px;text-align:right;flex-shrink:0;}
+.asym-score.risk{color:var(--risk-high);}.asym-score.reward{color:var(--risk-low);}
 /* SYNTH */
-.synth-card{
-  background:var(--bg2);border:1px solid var(--border);
-  border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;
-  box-shadow:var(--shadow);
-}
-.synth-label{
-  font-size:10px;font-weight:700;text-transform:uppercase;
-  letter-spacing:.5px;margin-bottom:6px;
-}
-.synth-label.likely{color:var(--risk-med);}
-.synth-label.danger{color:var(--risk-high);}
-.synth-label.hidden{color:var(--primary);}
-.synth-label.action{color:var(--risk-low);}
+.synth-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;box-shadow:var(--shadow);}
+.synth-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.synth-label.likely{color:var(--risk-med);}.synth-label.danger{color:var(--risk-high);}
+.synth-label.hidden{color:var(--primary);}.synth-label.action{color:var(--risk-low);}
+.synth-label.ferriss-s{color:var(--ferriss);}
 .synth-content{font-size:14px;line-height:1.6;color:var(--text);}
-.revision-item{
-  display:flex;gap:10px;padding:10px 0;
-  border-bottom:1px solid var(--border);
-}
+.revision-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
 .revision-item:last-child{border-bottom:none;}
-.revision-num{
-  color:var(--risk-low);font-weight:700;font-size:14px;flex-shrink:0;
-}
-.check-item{
-  display:flex;gap:10px;align-items:flex-start;
-  padding:10px 0;border-bottom:1px solid var(--border);
-}
+.revision-num{color:var(--risk-low);font-weight:700;font-size:14px;flex-shrink:0;}
+.check-item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);}
 .check-item:last-child{border-bottom:none;}
-.check-box{
-  width:18px;height:18px;border:2px solid var(--border2);
-  border-radius:4px;flex-shrink:0;margin-top:1px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  transition:all .15s;background:var(--bg);
-}
+.check-box{width:18px;height:18px;border:2px solid var(--border2);border-radius:4px;flex-shrink:0;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;background:var(--bg);}
 .check-box.checked{background:var(--risk-low);border-color:var(--risk-low);}
 .check-box.checked::after{content:'✓';font-size:10px;color:#fff;font-weight:700;}
-
 /* SETTINGS */
 .model-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
-.model-opt{
-  border:2px solid var(--border);border-radius:var(--radius-sm);
-  padding:12px;cursor:pointer;transition:all .15s;background:var(--bg2);
-}
+.model-opt{border:2px solid var(--border);border-radius:var(--radius-sm);padding:12px;cursor:pointer;transition:all .15s;background:var(--bg2);}
 .model-opt:hover{border-color:var(--border2);}
 .model-opt.selected{border-color:var(--primary);background:var(--primary-lighter);}
-.model-name{font-size:13px;font-weight:600;}
-.model-info{font-size:11px;color:var(--muted);margin-top:2px;}
+.model-name{font-size:13px;font-weight:600;}.model-info{font-size:11px;color:var(--muted);margin-top:2px;}
 .model-price{font-size:10px;color:var(--risk-low);margin-top:3px;font-weight:600;}
-
 /* REPORT */
-.report-header{
-  background:linear-gradient(135deg,var(--primary) 0%,hsl(184,80%,28%) 100%);
-  color:#fff;border-radius:var(--radius-lg);padding:24px;margin-bottom:16px;
-}
-.report-kpi-grid{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
-  margin-top:14px;
-}
-.kpi-box{
-  background:rgba(255,255,255,.15);border-radius:var(--radius-sm);
-  padding:10px;text-align:center;
-}
-.kpi-num{font-size:22px;font-weight:700;}
-.kpi-label{font-size:10px;opacity:.8;margin-top:1px;}
-
+.report-header{background:linear-gradient(135deg,var(--primary) 0%,hsl(184,80%,28%) 100%);color:#fff;border-radius:var(--radius-lg);padding:24px;margin-bottom:16px;}
+.report-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;}
+.kpi-box{background:rgba(255,255,255,.15);border-radius:var(--radius-sm);padding:10px;text-align:center;}
+.kpi-num{font-size:22px;font-weight:700;}.kpi-label{font-size:10px;opacity:.8;margin-top:1px;}
+.section-divider{display:flex;align-items:center;gap:10px;margin:20px 0 14px;}
+.section-divider-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;}
+.section-divider-label.klein{color:var(--primary);}
+.section-divider-label.ferriss{color:var(--ferriss);}
+.section-divider-line{flex:1;height:1px;background:var(--border);}
 /* HISTORY */
-.history-card{
-  background:var(--bg2);border:1px solid var(--border);
-  border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;
-  cursor:pointer;transition:all .15s;box-shadow:var(--shadow);
-  display:flex;justify-content:space-between;align-items:center;
-}
+.history-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;}
 .history-card:hover{border-color:var(--border2);box-shadow:var(--shadow-md);}
 .history-title{font-weight:600;font-size:14px;margin-bottom:2px;}
 .history-meta{font-size:12px;color:var(--muted);}
-
-/* ADD FORM */
-.add-form{
-  background:var(--surface);border:1px dashed var(--border2);
-  border-radius:var(--radius);padding:16px;margin-top:4px;display:none;
-}
+.add-form{background:var(--surface);border:1px dashed var(--border2);border-radius:var(--radius);padding:16px;margin-top:4px;display:none;}
 .add-form.open{display:block;}
-
-/* DIVIDER */
 .divider{height:1px;background:var(--border);margin:20px 0;}
 .section-title{font-size:18px;font-weight:700;letter-spacing:-.3px;margin-bottom:4px;}
 .section-sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-
-/* TOAST */
-.toast{
-  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
-  background:var(--text);color:var(--bg);
-  border-radius:var(--radius-sm);padding:10px 18px;
-  font-size:13px;font-weight:500;z-index:9999;
-  opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;
-  box-shadow:var(--shadow-md);
-}
-.toast.show{opacity:1;}
-.toast.error{background:var(--risk-high);color:#fff;}
-.toast.success{background:var(--risk-low);color:#fff;}
-
-/* EMPTY */
-.empty{
-  text-align:center;padding:48px 20px;color:var(--muted);
-  font-size:14px;line-height:1.8;
-}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:var(--radius-sm);padding:10px 18px;font-size:13px;font-weight:500;z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;box-shadow:var(--shadow-md);}
+.toast.show{opacity:1;}.toast.error{background:var(--risk-high);color:#fff;}.toast.success{background:var(--risk-low);color:#fff;}
+.empty{text-align:center;padding:48px 20px;color:var(--muted);font-size:14px;line-height:1.8;}
 .empty-icon{font-size:32px;margin-bottom:12px;}
-
 @media(max-width:500px){
-  .model-grid{grid-template-columns:1fr;}
-  .report-kpi-grid{grid-template-columns:1fr 1fr;}
-  .hero{padding:24px 18px;}
+  .model-grid{grid-template-columns:1fr;}.report-kpi-grid{grid-template-columns:1fr 1fr;}
+  .hero{padding:24px 18px;}.methods-grid{grid-template-columns:1fr;}.inaction-grid{grid-template-columns:1fr;}
+  .pr-grid{grid-template-columns:1fr;}
 }
 </style>
 </head>
 <body>
 <div class="app">
-
-<!-- NAV -->
 <nav class="nav">
   <div class="nav-logo" onclick="goTo('home')">
     <div class="logo-icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 2L2 19h20L12 2z"/>
-        <line x1="12" y1="9" x2="12" y2="14"/>
-        <circle cx="12" cy="17" r=".5" fill="white"/>
+        <path d="M12 2L2 19h20L12 2z"/><line x1="12" y1="9" x2="12" y2="14"/><circle cx="12" cy="17" r=".5" fill="white"/>
       </svg>
     </div>
     PremortemAI
@@ -408,42 +217,45 @@ body{
     <button class="btn-ghost" onclick="goTo('settings')">⚙ Config</button>
   </div>
 </nav>
-
-<!-- PROGRESS -->
 <div class="progress-bar" id="progressBar" style="display:none">
   <div class="progress-step" data-step="brief">Brief</div>
   <div class="progress-step" data-step="generating">Generando</div>
   <div class="progress-step" data-step="review">Revisar</div>
   <div class="progress-step" data-step="roundrobin">Round-robin</div>
   <div class="progress-step" data-step="prioritize">Priorizar</div>
+  <div class="progress-step ferriss-step" data-step="upside">Upside</div>
+  <div class="progress-step ferriss-step" data-step="inaction">Inacción</div>
   <div class="progress-step" data-step="synthesize">Síntesis</div>
   <div class="progress-step" data-step="report">Informe</div>
 </div>
 
-<!-- ══════════════════════════════════════
-     HOME
-══════════════════════════════════════ -->
+<!-- HOME -->
 <div class="screen active" id="screen-home">
   <div class="hero">
-    <div class="hero-badge">Método Gary Klein · HBR 2007</div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-bottom:16px">
+      <span class="hero-badge" style="margin:0">Klein · HBR 2007</span>
+      <span class="hero-badge ferriss" style="margin:0">Ferriss · Fear-Setting</span>
+    </div>
     <h1 class="hero-title">Analizá el plan antes de ejecutarlo</h1>
-    <p class="hero-sub">Imaginá que ya fracasó. Encontrá por qué, antes de que ocurra.</p>
-    <div class="hero-steps">
-      <div class="hero-step"><div class="hero-step-num">1</div> Describí el plan</div>
-      <div class="hero-step"><div class="hero-step-num">2</div> IA genera los fallos</div>
-      <div class="hero-step"><div class="hero-step-num">3</div> Priorizás y mitigás</div>
-      <div class="hero-step"><div class="hero-step-num">4</div> Informe + PDF</div>
+    <p class="hero-sub">Imaginá que ya fracasó. Identificá cada riesgo con su prevención y reparación. Calculá el costo de no hacer nada.</p>
+    <div class="methods-grid">
+      <div class="method-card klein">
+        <div class="method-label klein">Módulo 1 · Gary Klein</div>
+        <div class="method-desc">Modos de fallo con IA, round-robin grupal, priorización I×P, plan revisado.</div>
+      </div>
+      <div class="method-card ferriss">
+        <div class="method-label ferriss">Módulo 2 · Tim Ferriss</div>
+        <div class="method-desc">Upside del intento, costo de inacción a 6/12/36 meses, asimetría riesgo/recompensa.</div>
+      </div>
     </div>
     <button class="btn-primary" onclick="startNew()" style="font-size:15px;padding:13px 28px;">
-      + Nuevo premortem
+      + Nuevo análisis
     </button>
   </div>
   <div id="historyList"></div>
 </div>
 
-<!-- ══════════════════════════════════════
-     SETTINGS
-══════════════════════════════════════ -->
+<!-- SETTINGS -->
 <div class="screen" id="screen-settings">
   <div class="section-title">Configuración</div>
   <div class="section-sub">La API key se guarda solo en esta sesión del browser, nunca en el servidor.</div>
@@ -454,9 +266,7 @@ body{
         <input type="password" class="input" id="apiKeyInput" placeholder="sk-or-v1-..."/>
         <button class="btn-secondary" onclick="testKey()">Verificar</button>
       </div>
-      <div class="input-hint">
-        Generá tu key gratis en <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--primary)">openrouter.ai/keys</a>
-      </div>
+      <div class="input-hint">Generá tu key en <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--primary)">openrouter.ai/keys</a></div>
     </div>
     <div class="field">
       <label class="label">Modelo de IA</label>
@@ -469,12 +279,10 @@ body{
   </div>
 </div>
 
-<!-- ══════════════════════════════════════
-     BRIEF
-══════════════════════════════════════ -->
+<!-- BRIEF -->
 <div class="screen" id="screen-brief">
   <div class="section-title">Describí el plan</div>
-  <div class="section-sub">La IA genera modos de fallo específicos a partir del contexto que des.</div>
+  <div class="section-sub">La IA genera modos de fallo, sus preventores y acciones de reparación.</div>
   <div class="card">
     <div class="field">
       <label class="label">Nombre del plan</label>
@@ -495,326 +303,359 @@ body{
     <div class="field">
       <label class="label">Describí el plan</label>
       <textarea class="textarea" id="planDesc" rows="5"
-        placeholder="Detallá qué se busca lograr, quiénes están involucrados, el plazo, los recursos y los supuestos clave. Cuanto más concreto, más útil el análisis."></textarea>
+        placeholder="Detallá qué se busca lograr, quiénes están involucrados, el plazo, los recursos y los supuestos clave."></textarea>
     </div>
     <div class="field">
       <label class="label">¿Cómo luce el éxito? (opcional)</label>
-      <input class="input" type="text" id="planSuccess" placeholder="Ej: TIR > 25% en 5 años, 500 contratos firmados"/>
+      <input class="input" type="text" id="planSuccess" placeholder="Ej: TIR > 25%, 500 contratos en 12 meses"/>
     </div>
     <div class="actions">
-      <button class="btn-primary" onclick="runPremortem()" id="btnGenerate">
-        ⚡ Generar modos de fallo
-      </button>
+      <button class="btn-primary" onclick="runPremortem()" id="btnGenerate">⚡ Generar análisis</button>
       <span id="modelBadge" class="badge badge-primary" style="font-size:12px"></span>
     </div>
   </div>
 </div>
 
-<!-- ══════════════════════════════════════
-     GENERATING
-══════════════════════════════════════ -->
+<!-- GENERATING -->
 <div class="screen" id="screen-generating">
   <div class="loading-box">
     <div class="spinner"></div>
     <div class="loading-text" id="loadingText">Analizando el plan...</div>
-    <div class="loading-sub">La IA está generando los modos de fallo específicos para este plan</div>
+    <div class="loading-sub">Generando modos de fallo con preventores y acciones de reparación</div>
   </div>
 </div>
 
-<!-- ══════════════════════════════════════
-     REVIEW
-══════════════════════════════════════ -->
+<!-- REVIEW -->
 <div class="screen" id="screen-review">
-  <div class="section-title">Modos de fallo identificados</div>
-  <div class="section-sub">Revisá, editá y agregá los tuyos antes de continuar.</div>
+  <div class="section-title">Modos de fallo</div>
+  <div class="section-sub">Cada modo incluye cómo prevenirlo y cómo repararlo si ocurre. Editá según el contexto.</div>
   <div id="modesList"></div>
   <button class="btn-ghost" onclick="toggleAdd()" style="width:100%;padding:11px;border-style:dashed;margin-bottom:14px;">
     + Agregar modo de fallo propio
   </button>
   <div class="add-form" id="addForm">
-    <div class="field">
-      <label class="label">Título</label>
-      <input class="input" type="text" id="newTitle" placeholder="Nombre del modo de fallo"/>
+    <div class="field"><label class="label">Título</label><input class="input" type="text" id="newTitle" placeholder="Nombre del modo"/></div>
+    <div class="field"><label class="label">Descripción</label><textarea class="textarea" id="newDesc" rows="2" placeholder="Cómo se desarrolla..."></textarea></div>
+    <div class="pr-grid">
+      <div class="field" style="margin:0"><label class="label" style="color:var(--risk-low)">Prevenir</label><textarea class="textarea" id="newPrev" rows="2" placeholder="Qué hacer hoy para evitarlo..."></textarea></div>
+      <div class="field" style="margin:0"><label class="label" style="color:var(--risk-med)">Reparar</label><textarea class="textarea" id="newRep" rows="2" placeholder="Qué hacer si ocurre..."></textarea></div>
     </div>
-    <div class="field">
-      <label class="label">Descripción</label>
-      <textarea class="textarea" id="newDesc" rows="3" placeholder="Cómo se desarrolla..."></textarea>
-    </div>
-    <div class="actions">
+    <div class="actions" style="margin-top:12px">
       <button class="btn-primary" onclick="addMode()">Agregar</button>
       <button class="btn-secondary" onclick="toggleAdd()">Cancelar</button>
     </div>
   </div>
   <div class="actions">
     <button class="btn-secondary" onclick="goTo('brief')">← Editar plan</button>
-    <button class="btn-primary" onclick="goTo('roundrobin')" style="margin-left:auto">
-      Round-robin →
-    </button>
+    <button class="btn-primary" onclick="goTo('roundrobin')" style="margin-left:auto">Round-robin →</button>
   </div>
 </div>
 
-<!-- ══════════════════════════════════════
-     ROUND-ROBIN
-══════════════════════════════════════ -->
+<!-- ROUND-ROBIN -->
 <div class="screen" id="screen-roundrobin">
   <div class="section-title">Round-robin grupal</div>
-  <div class="section-sub">Presentá cada modo de fallo al equipo, uno por uno.</div>
+  <div class="section-sub">Presentá cada modo al equipo, uno por uno.</div>
   <div class="rr-card" id="rrCard">
     <div class="rr-counter" id="rrCounter"></div>
     <div class="rr-quote" id="rrTitle"></div>
     <div class="rr-meta" id="rrDesc"></div>
   </div>
+  <div id="rrPR" style="margin-bottom:16px"></div>
   <div class="actions" style="justify-content:center">
     <button class="btn-secondary" onclick="rrPrev()">← Anterior</button>
     <button class="btn-primary" onclick="rrNext()" id="rrNextBtn">Siguiente →</button>
   </div>
 </div>
 
-<!-- ══════════════════════════════════════
-     PRIORITIZE
-══════════════════════════════════════ -->
+<!-- PRIORITIZE -->
 <div class="screen" id="screen-prioritize">
   <div class="section-title">Priorización de riesgos</div>
-  <div class="section-sub">Para cada modo, ajustá impacto (1-5) y probabilidad (1-5). Score = I × P.</div>
+  <div class="section-sub">Impacto × Probabilidad. Score ≥ 15 = crítico, 8-14 = medio, &lt; 8 = bajo.</div>
   <div id="prioritizeList"></div>
   <div class="actions">
     <button class="btn-secondary" onclick="goTo('roundrobin')">← Volver</button>
-    <button class="btn-primary" onclick="goSynthesize()" style="margin-left:auto">
-      Generar síntesis →
-    </button>
+    <button class="btn-ferriss" onclick="goTo('upside')" style="margin-left:auto">Módulo Ferriss →</button>
   </div>
 </div>
 
-<!-- ══════════════════════════════════════
-     SYNTHESIZE
-══════════════════════════════════════ -->
+<!-- UPSIDE (Ferriss Página 2) -->
+<div class="screen" id="screen-upside">
+  <div class="fs-header">
+    <div class="fs-header-label">Módulo Ferriss · Página 2</div>
+    <div class="fs-header-title">Beneficios del intento</div>
+    <div class="fs-header-sub">¿Qué ganás incluso si el resultado es parcial? Esto calibra la asimetría riesgo/recompensa.</div>
+  </div>
+  <div class="card">
+    <div class="field">
+      <label class="label" style="color:var(--ferriss)">Confianza y aprendizaje</label>
+      <textarea class="textarea" id="upside_conf" rows="2" placeholder="Qué habilidades, conocimiento o confianza ganás aunque el proyecto no llegue a su objetivo máximo..."></textarea>
+    </div>
+    <div class="field">
+      <label class="label" style="color:var(--ferriss)">Red y reputación</label>
+      <textarea class="textarea" id="upside_red" rows="2" placeholder="Con qué personas, organizaciones o reputación contás después, independientemente del resultado..."></textarea>
+    </div>
+    <div class="field">
+      <label class="label" style="color:var(--ferriss)">Valor financiero / estratégico</label>
+      <textarea class="textarea" id="upside_fin" rows="2" placeholder="Ingresos parciales, activos generados, datos, IP, opcionalidades que quedan en pie..."></textarea>
+    </div>
+    <div class="field">
+      <label class="label" style="color:var(--ferriss)">Peor caso revisitado (¿cuán malo realmente?)</label>
+      <textarea class="textarea" id="upside_worst" rows="2" placeholder="Si esto fallara completamente, ¿es reversible? ¿Alguien inteligente y motivado ha salido de una situación similar?"></textarea>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn-secondary" onclick="goTo('prioritize')">← Priorizar</button>
+    <button class="btn-ferriss" onclick="goInaction()" style="margin-left:auto" id="btnInaction">Costo de inacción →</button>
+  </div>
+</div>
+
+<!-- INACTION (Ferriss Página 3) -->
+<div class="screen" id="screen-inaction">
+  <div class="fs-header">
+    <div class="fs-header-label">Módulo Ferriss · Página 3</div>
+    <div class="fs-header-title">El costo de no hacer nada</div>
+    <div class="fs-header-sub">Para Ferriss, esta es la página más importante. El statu quo también tiene un precio.</div>
+  </div>
+  <div id="inactionLoading" class="loading-box" style="display:none">
+    <div class="spinner f"></div>
+    <div class="loading-text">Proyectando statu quo...</div>
+    <div class="loading-sub">La IA está calculando el costo de inacción</div>
+  </div>
+  <div id="inactionContent">
+    <div class="inaction-grid">
+      <div class="inaction-box">
+        <div class="inaction-horizon">6 meses</div>
+        <textarea class="textarea" id="inact_6" rows="5" placeholder="¿Qué habrá cambiado (o no) si no ejecutás este plan?"></textarea>
+      </div>
+      <div class="inaction-box">
+        <div class="inaction-horizon">12 meses</div>
+        <textarea class="textarea" id="inact_12" rows="5" placeholder="¿Cuál es la situación un año después sin actuar?"></textarea>
+      </div>
+      <div class="inaction-box">
+        <div class="inaction-horizon" style="color:#be185d">3 años</div>
+        <textarea class="textarea" id="inact_36" rows="5" placeholder="¿Cómo se ve el largo plazo si el statu quo persiste?"></textarea>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--ferriss);margin-bottom:12px">Asimetría riesgo / recompensa</div>
+      <div class="asym-bar">
+        <div class="asym-row">
+          <div class="asym-label">Riesgo de actuar</div>
+          <div class="asym-track"><div class="asym-fill risk" id="riskFill" style="width:0%"></div></div>
+          <div class="asym-score risk" id="riskScore">-</div>
+        </div>
+        <div class="asym-row" style="margin-bottom:0">
+          <div class="asym-label">Recompensa potencial</div>
+          <div class="asym-track"><div class="asym-fill reward" id="rewardFill" style="width:0%"></div></div>
+          <div class="asym-score reward" id="rewardScore">-</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field" style="margin:0">
+          <label class="label" style="color:var(--risk-high)">Riesgo de actuar (1-10)</label>
+          <div class="rate-group" id="riskGroup"></div>
+          <div class="input-hint">10 = catastrófico e irreversible</div>
+        </div>
+        <div class="field" style="margin:0">
+          <label class="label" style="color:var(--risk-low)">Recompensa del intento (1-10)</label>
+          <div class="rate-group" id="rewardGroup"></div>
+          <div class="input-hint">10 = transformador y semi-permanente</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn-secondary" onclick="goTo('upside')">← Upside</button>
+    <button class="btn-primary" onclick="goSynthesize()" style="margin-left:auto" id="btnSynthesize">Generar síntesis →</button>
+  </div>
+</div>
+
+<!-- SYNTHESIZE -->
 <div class="screen" id="screen-synthesize">
   <div class="section-title">Síntesis</div>
-  <div class="section-sub">Los hallazgos más importantes y el plan revisado.</div>
+  <div class="section-sub">Klein + Ferriss integrados.</div>
   <div id="synthesisContent">
     <div class="loading-box">
       <div class="spinner"></div>
       <div class="loading-text">Sintetizando...</div>
-      <div class="loading-sub">Identificando el fallo más probable, el supuesto oculto y las revisiones al plan</div>
+      <div class="loading-sub">Integrando el análisis premortem con el fear-setting</div>
     </div>
   </div>
   <div class="actions" id="synthActions" style="display:none">
-    <button class="btn-secondary" onclick="goTo('prioritize')">← Volver</button>
-    <button class="btn-primary" onclick="goTo('report')" style="margin-left:auto">
-      Ver informe →
-    </button>
+    <button class="btn-secondary" onclick="goTo('inaction')">← Volver</button>
+    <button class="btn-primary" onclick="goTo('report')" style="margin-left:auto">Ver informe →</button>
   </div>
 </div>
 
-<!-- ══════════════════════════════════════
-     REPORT
-══════════════════════════════════════ -->
+<!-- REPORT -->
 <div class="screen" id="screen-report">
   <div id="reportContent"></div>
   <div class="actions">
     <button class="btn-secondary" onclick="goTo('synthesize')">← Síntesis</button>
     <button class="btn-ghost" onclick="exportPDF()">⬇ PDF</button>
-    <button class="btn-primary" onclick="save(); goTo('home')" style="margin-left:auto">
-      Guardar y volver
-    </button>
+    <button class="btn-primary" onclick="save(); goTo('home')" style="margin-left:auto">Guardar y volver</button>
   </div>
 </div>
 
-</div><!-- /app -->
+</div>
 <div class="toast" id="toast"></div>
-
 <script>
-// ══════════════════════════════════════════════
-// CONFIG
-// ══════════════════════════════════════════════
-const MODELS = [
-  { id:'google/gemini-2.5-flash-preview', name:'Gemini 2.5 Flash', info:'Google · Razonamiento rápido', price:'Recomendado · muy económico', default:true },
-  { id:'anthropic/claude-sonnet-4-5',     name:'Claude Sonnet 4.5', info:'Anthropic · Alta profundidad', price:'Máxima calidad' },
-  { id:'anthropic/claude-haiku-4-5-20251001', name:'Claude Haiku 4.5', info:'Anthropic · Muy rápido', price:'Económico' },
-  { id:'openai/gpt-4o-mini',              name:'GPT-4o Mini', info:'OpenAI · Equilibrado', price:'Económico' }
+const MODELS=[
+  {id:'google/gemini-2.5-flash-preview',name:'Gemini 2.5 Flash',info:'Google · Razonamiento rápido',price:'Recomendado · muy económico',default:true},
+  {id:'anthropic/claude-sonnet-4-5',name:'Claude Sonnet 4.5',info:'Anthropic · Alta profundidad',price:'Máxima calidad'},
+  {id:'anthropic/claude-haiku-4-5-20251001',name:'Claude Haiku 4.5',info:'Anthropic · Muy rápido',price:'Económico'},
+  {id:'openai/gpt-4o-mini',name:'GPT-4o Mini',info:'OpenAI · Equilibrado',price:'Económico'}
 ];
 
-let S = {
-  key:   sessionStorage.getItem('pm_key') || '',
-  model: sessionStorage.getItem('pm_model') || 'google/gemini-2.5-flash-preview',
-  plan:  {},
-  modes: [],
-  synth: null,
-  rrIdx: 0,
-  hist:  JSON.parse(localStorage.getItem('pm_hist') || '[]')
+let S={
+  key:sessionStorage.getItem('pm_key')||'',
+  model:sessionStorage.getItem('pm_model')||'google/gemini-2.5-flash-preview',
+  plan:{},modes:[],synth:null,rrIdx:0,
+  ferriss:{upside:{conf:'',red:'',fin:'',worst:''},inaction:{m6:'',m12:'',m36:''},risk:3,reward:8},
+  hist:JSON.parse(localStorage.getItem('pm_hist4')||'[]')
 };
 
-// ══════════════════════════════════════════════
-// NAVIGATION
-// ══════════════════════════════════════════════
-const FLOW = ['brief','generating','review','roundrobin','prioritize','synthesize','report'];
+const FLOW=['brief','generating','review','roundrobin','prioritize','upside','inaction','synthesize','report'];
+const FERRISS_STEPS=['upside','inaction'];
 
-function goTo(screen) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-' + screen).classList.add('active');
-  const pb = document.getElementById('progressBar');
-  pb.style.display = FLOW.includes(screen) ? 'flex' : 'none';
-  if (FLOW.includes(screen)) {
-    const idx = FLOW.indexOf(screen);
-    document.querySelectorAll('.progress-step').forEach((el, i) => {
+function goTo(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+screen).classList.add('active');
+  const pb=document.getElementById('progressBar');
+  pb.style.display=FLOW.includes(screen)?'flex':'none';
+  if(FLOW.includes(screen)){
+    const idx=FLOW.indexOf(screen);
+    document.querySelectorAll('.progress-step').forEach((el,i)=>{
       el.classList.remove('active','done');
-      if (i === idx) el.classList.add('active');
-      else if (i < idx) el.classList.add('done');
+      if(i===idx) el.classList.add('active');
+      else if(i<idx) el.classList.add('done');
     });
   }
-  if (screen === 'home')      renderHistory();
-  if (screen === 'settings')  renderSettings();
-  if (screen === 'review')    renderModes();
-  if (screen === 'roundrobin') renderRR();
-  if (screen === 'prioritize') renderPrioritize();
-  if (screen === 'report')    renderReport();
+  if(screen==='home') renderHistory();
+  if(screen==='settings') renderSettings();
+  if(screen==='review') renderModes();
+  if(screen==='roundrobin') renderRR();
+  if(screen==='prioritize') renderPrioritize();
+  if(screen==='upside') renderUpside();
+  if(screen==='inaction') renderInaction();
+  if(screen==='report') renderReport();
   window.scrollTo(0,0);
 }
 
-// ══════════════════════════════════════════════
 // SETTINGS
-// ══════════════════════════════════════════════
-function renderSettings() {
-  document.getElementById('apiKeyInput').value = S.key;
-  document.getElementById('modelGrid').innerHTML = MODELS.map(m => `
+function renderSettings(){
+  document.getElementById('apiKeyInput').value=S.key;
+  document.getElementById('modelGrid').innerHTML=MODELS.map(m=>`
     <div class="model-opt ${S.model===m.id?'selected':''}" onclick="pickModel('${m.id}')">
-      <div class="model-name">${m.name}</div>
-      <div class="model-info">${m.info}</div>
+      <div class="model-name">${m.name}</div><div class="model-info">${m.info}</div>
       <div class="model-price">${m.price}</div>
     </div>`).join('');
 }
-function pickModel(id) { S.model = id; renderSettings(); }
-function saveSettings() {
-  const k = document.getElementById('apiKeyInput').value.trim();
-  if (!k) { toast('Pegá tu API key primero', 'error'); return; }
-  S.key = k;
-  sessionStorage.setItem('pm_key', k);
-  sessionStorage.setItem('pm_model', S.model);
-  toast('Configuración guardada', 'success');
-  setTimeout(() => goTo('home'), 500);
+function pickModel(id){S.model=id;renderSettings();}
+function saveSettings(){
+  const k=document.getElementById('apiKeyInput').value.trim();
+  if(!k){toast('Pegá tu API key primero','error');return;}
+  S.key=k; sessionStorage.setItem('pm_key',k); sessionStorage.setItem('pm_model',S.model);
+  toast('Configuración guardada','success'); setTimeout(()=>goTo('home'),500);
 }
-async function testKey() {
-  const k = document.getElementById('apiKeyInput').value.trim();
-  if (!k) { toast('Pegá la key primero', 'error'); return; }
+async function testKey(){
+  const k=document.getElementById('apiKeyInput').value.trim();
+  if(!k){toast('Pegá la key primero','error');return;}
   toast('Verificando...');
-  try {
-    const r = await fetch('https://openrouter.ai/api/v1/models',
-      { headers: { 'Authorization': `Bearer ${k}` } });
-    r.ok ? toast('Key válida ✓', 'success') : toast('Key inválida o sin saldo', 'error');
-  } catch { toast('Error de red', 'error'); }
+  try{
+    const r=await fetch('https://openrouter.ai/api/v1/models',{headers:{'Authorization':`Bearer ${k}`}});
+    r.ok?toast('Key válida ✓','success'):toast('Key inválida o sin saldo','error');
+  }catch{toast('Error de red','error');}
 }
 
-// ══════════════════════════════════════════════
 // START
-// ══════════════════════════════════════════════
-function startNew() {
-  if (!S.key) { goTo('settings'); return; }
-  S.plan = {}; S.modes = []; S.synth = null; S.rrIdx = 0;
+function startNew(){
+  if(!S.key){goTo('settings');return;}
+  S.plan={}; S.modes=[]; S.synth=null; S.rrIdx=0;
+  S.ferriss={upside:{conf:'',red:'',fin:'',worst:''},inaction:{m6:'',m12:'',m36:''},risk:3,reward:8};
   goTo('brief');
-  const m = MODELS.find(x => x.id === S.model);
-  document.getElementById('modelBadge').textContent = m?.name || '';
+  const m=MODELS.find(x=>x.id===S.model);
+  document.getElementById('modelBadge').textContent=m?.name||'';
 }
 
-// ══════════════════════════════════════════════
-// AI GENERATION
-// ══════════════════════════════════════════════
-async function runPremortem() {
-  const title = document.getElementById('planTitle').value.trim();
-  const desc  = document.getElementById('planDesc').value.trim();
-  if (!title) { toast('Escribí el nombre del plan', 'error'); return; }
-  if (desc.length < 30) { toast('Describí el plan con más detalle', 'error'); return; }
-  if (!S.key) { goTo('settings'); return; }
-  S.plan = {
-    title,
-    type: document.getElementById('planType').value,
-    desc,
-    success: document.getElementById('planSuccess').value.trim()
-  };
+// AI CORE
+async function orFetch(messages,maxTokens=2000){
+  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+    method:'POST',
+    headers:{
+      'Authorization':`Bearer ${S.key}`,'Content-Type':'application/json',
+      'HTTP-Referer':'https://adrianlerer.github.io/premortemai-app','X-Title':'PremortemAI'
+    },
+    body:JSON.stringify({model:S.model,messages,temperature:0.65,max_tokens:maxTokens})
+  });
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error?.message||`HTTP ${r.status}`);}
+  return(await r.json()).choices?.[0]?.message?.content||'';
+}
+
+// GENERATE MODES
+async function runPremortem(){
+  const title=document.getElementById('planTitle').value.trim();
+  const desc=document.getElementById('planDesc').value.trim();
+  if(!title){toast('Escribí el nombre del plan','error');return;}
+  if(desc.length<30){toast('Describí el plan con más detalle','error');return;}
+  if(!S.key){goTo('settings');return;}
+  S.plan={title,type:document.getElementById('planType').value,desc,success:document.getElementById('planSuccess').value.trim()};
   goTo('generating');
-  const msgs = ['Analizando el plan...','Identificando supuestos...','Generando escenarios de fallo...','Evaluando riesgos...'];
-  let ti = 0;
-  const iv = setInterval(() => {
-    ti = (ti+1)%msgs.length;
-    const el = document.getElementById('loadingText');
-    if (el) el.textContent = msgs[ti];
-  }, 1800);
-  try {
-    S.modes = await aiGenerateModes(S.plan);
-    clearInterval(iv);
-    goTo('review');
-  } catch(e) {
-    clearInterval(iv);
-    goTo('brief');
-    toast('Error: ' + String(e.message).substring(0,70), 'error');
+  const msgs=['Analizando el plan...','Identificando supuestos...','Generando escenarios de fallo...','Calculando preventores...'];
+  let ti=0;
+  const iv=setInterval(()=>{ti=(ti+1)%msgs.length;const el=document.getElementById('loadingText');if(el)el.textContent=msgs[ti];},1800);
+  try{
+    S.modes=await aiGenerateModes(S.plan);
+    clearInterval(iv); goTo('review');
+  }catch(e){
+    clearInterval(iv); goTo('brief'); toast('Error: '+String(e.message).substring(0,70),'error');
   }
 }
 
-async function aiGenerateModes(plan) {
-  const typeMap = {
-    inversion:'inversión o financiamiento', lanzamiento:'lanzamiento de producto/servicio',
-    desarrollo:'feature o sprint', estrategia:'decisión estratégica',
-    contratacion:'contratación o sociedad', litigio:'estrategia legal', otro:'plan'
-  };
-  const res = await orFetch([{
+async function aiGenerateModes(plan){
+  const typeMap={inversion:'inversión',lanzamiento:'lanzamiento de producto',desarrollo:'feature/sprint',
+    estrategia:'decisión estratégica',contratacion:'contratación/sociedad',litigio:'estrategia legal',otro:'plan'};
+  const res=await orFetch([{
     role:'system',
-    content:`Sos un experto en análisis premortem según Gary Klein (HBR 2007).
-Dado un plan, generá 5-9 modos de fallo ESPECÍFICOS y concretos. No des consejos genéricos.
-Cada modo debe basarse en detalles reales del plan proporcionado.
+    content:`Sos experto en análisis premortem (Gary Klein HBR 2007) e integrador del framework Fear-Setting de Tim Ferriss.
+Dado un plan, generá 5-9 modos de fallo ESPECÍFICOS y concretos.
+Para cada modo incluí también cómo prevenirlo HOY y cómo reparar el daño si ocurre.
 Respondé ÚNICAMENTE con un array JSON válido, sin markdown, sin texto extra.
-Formato por elemento:
-{"title":"Título corto","description":"Narrativa 2-3 oraciones de cómo se desarrolla. Específica al plan.","assumption":"El supuesto subyacente que habilita este fallo en 1 oración.","warnings":["Señal observable 1","Señal observable 2"],"severity":"alta|media|baja","probability":"alta|media|baja"}`
+Formato:
+{"title":"Título corto","description":"2-3 oraciones específicas al plan.","assumption":"El supuesto subyacente que habilita este fallo.","prevent":"Acción concreta para reducir probabilidad HOY (1-2 oraciones).","repair":"Si ocurre: qué hacer para minimizar el daño y a quién pedir ayuda (1-2 oraciones).","warnings":["Señal 1","Señal 2"],"severity":"alta|media|baja","probability":"alta|media|baja"}`
   },{
     role:'user',
     content:`PLAN (${typeMap[plan.type]||'plan'}):
 Nombre: ${plan.title}
 Descripción: ${plan.desc}${plan.success?'\nÉxito: '+plan.success:''}
 Generá los modos de fallo como array JSON.`
-  }], 3000);
-
-  const match = res.match(/\[[\s\S]*\]/);
-  if (!match) throw new Error('La IA no devolvió JSON válido. Intentá de nuevo.');
-  return JSON.parse(match[0]).map((m,i) => ({
-    id: Date.now()+i, title:m.title||'Modo de fallo', description:m.description||'',
-    assumption:m.assumption||'', warnings:m.warnings||[],
-    severity:m.severity||'media', probability:m.probability||'media',
-    impact:3, prob:3, editing:false
+  }],3500);
+  const match=res.match(/\[[\s\S]*\]/);
+  if(!match) throw new Error('La IA no devolvió JSON válido. Intentá de nuevo.');
+  return JSON.parse(match[0]).map((m,i)=>({
+    id:Date.now()+i,title:m.title||'Modo de fallo',description:m.description||'',
+    assumption:m.assumption||'',prevent:m.prevent||'',repair:m.repair||'',
+    warnings:m.warnings||[],severity:m.severity||'media',probability:m.probability||'media',
+    impact:3,prob:3,editing:false
   }));
 }
 
-async function orFetch(messages, maxTokens=2000) {
-  const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method:'POST',
-    headers:{
-      'Authorization':`Bearer ${S.key}`,
-      'Content-Type':'application/json',
-      'HTTP-Referer':'https://adrianlerer.github.io/premortemai-app',
-      'X-Title':'PremortemAI'
-    },
-    body:JSON.stringify({ model:S.model, messages, temperature:0.65, max_tokens:maxTokens })
-  });
-  if (!r.ok) {
-    const e = await r.json().catch(()=>({}));
-    throw new Error(e.error?.message || `HTTP ${r.status}`);
-  }
-  return (await r.json()).choices?.[0]?.message?.content || '';
+// RENDER MODES
+function renderModes(){
+  document.getElementById('modesList').innerHTML=S.modes.map((m,i)=>modeCard(m,i)).join('');
 }
-
-// ══════════════════════════════════════════════
-// REVIEW / EDIT MODES
-// ══════════════════════════════════════════════
-function renderModes() {
-  document.getElementById('modesList').innerHTML =
-    S.modes.map((m,i) => modeCard(m,i)).join('');
-}
-function modeCard(m,i) {
-  const sc = {alta:'badge-high',media:'badge-med',baja:'badge-low'};
-  if (m.editing) return `
+function modeCard(m,i){
+  const sc={alta:'badge-high',media:'badge-med',baja:'badge-low'};
+  if(m.editing) return `
     <div class="mode-card editing" id="mc-${m.id}">
-      <div class="mode-header">
-        <div class="mode-num">${i+1}</div>
+      <div class="mode-header"><div class="mode-num">${i+1}</div>
         <div style="flex:1"><input class="mode-title-edit" id="et-${m.id}" value="${esc(m.title)}"/></div>
       </div>
       <textarea class="mode-desc-edit" id="ed-${m.id}">${esc(m.description)}</textarea>
+      <div class="pr-grid" style="margin-top:8px">
+        <div><div class="pr-label prev">Prevenir</div><textarea class="pr-edit" id="ep-${m.id}">${esc(m.prevent)}</textarea></div>
+        <div><div class="pr-label rep">Reparar</div><textarea class="pr-edit" id="er-${m.id}">${esc(m.repair)}</textarea></div>
+      </div>
       <div class="mode-actions">
         <button class="btn-primary" onclick="saveEdit(${m.id})" style="padding:6px 14px;font-size:12px">Guardar</button>
         <button class="btn-secondary" onclick="cancelEdit(${m.id})" style="padding:6px 14px;font-size:12px">Cancelar</button>
@@ -829,6 +670,10 @@ function modeCard(m,i) {
       <div class="mode-desc">${esc(m.description)}</div>
       ${m.assumption?`<div class="assumption-box"><strong>Supuesto subyacente</strong>${esc(m.assumption)}</div>`:''}
       ${m.warnings.length?`<div style="margin-top:6px">${m.warnings.map(w=>`<div class="warning-item">${esc(w)}</div>`).join('')}</div>`:''}
+      <div class="pr-grid">
+        <div class="pr-box"><div class="pr-label prev">Prevenir</div><div class="pr-text">${esc(m.prevent)||'<em style="opacity:.5">Sin especificar</em>'}</div></div>
+        <div class="pr-box"><div class="pr-label rep">Reparar</div><div class="pr-text">${esc(m.repair)||'<em style="opacity:.5">Sin especificar</em>'}</div></div>
+      </div>
       <div class="mode-meta">
         <span class="badge ${sc[m.severity]}">Sev: ${m.severity}</span>
         <span class="badge ${sc[m.probability]}">Prob: ${m.probability}</span>
@@ -839,58 +684,59 @@ function modeCard(m,i) {
       </div>
     </div>`;
 }
-function startEdit(id) { const m=S.modes.find(x=>x.id===id); if(m){m.editing=true;renderModes();} }
-function saveEdit(id) {
+function startEdit(id){const m=S.modes.find(x=>x.id===id);if(m){m.editing=true;renderModes();}}
+function saveEdit(id){
   const m=S.modes.find(x=>x.id===id);
   if(m){
     m.title=document.getElementById('et-'+id).value.trim()||m.title;
     m.description=document.getElementById('ed-'+id).value.trim()||m.description;
+    m.prevent=document.getElementById('ep-'+id).value.trim();
+    m.repair=document.getElementById('er-'+id).value.trim();
     m.editing=false; renderModes();
   }
 }
-function cancelEdit(id){ const m=S.modes.find(x=>x.id===id); if(m){m.editing=false;renderModes();} }
-function deleteMode(id){ S.modes=S.modes.filter(x=>x.id!==id); renderModes(); }
-function toggleAdd(){ document.getElementById('addForm').classList.toggle('open'); }
+function cancelEdit(id){const m=S.modes.find(x=>x.id===id);if(m){m.editing=false;renderModes();}}
+function deleteMode(id){S.modes=S.modes.filter(x=>x.id!==id);renderModes();}
+function toggleAdd(){document.getElementById('addForm').classList.toggle('open');}
 function addMode(){
   const t=document.getElementById('newTitle').value.trim();
   if(!t){toast('Escribí el título','error');return;}
   S.modes.push({
-    id:Date.now(), title:t, description:document.getElementById('newDesc').value.trim(),
-    assumption:'', warnings:[], severity:'media', probability:'media',
-    impact:3, prob:3, editing:false
+    id:Date.now(),title:t,description:document.getElementById('newDesc').value.trim(),
+    assumption:'',prevent:document.getElementById('newPrev').value.trim(),
+    repair:document.getElementById('newRep').value.trim(),
+    warnings:[],severity:'media',probability:'media',impact:3,prob:3,editing:false
   });
-  document.getElementById('newTitle').value='';
-  document.getElementById('newDesc').value='';
+  ['newTitle','newDesc','newPrev','newRep'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('addForm').classList.remove('open');
   renderModes(); toast('Modo agregado','success');
 }
 
-// ══════════════════════════════════════════════
 // ROUND-ROBIN
-// ══════════════════════════════════════════════
 function renderRR(){
-  S.rrIdx = Math.min(S.rrIdx, S.modes.length-1);
-  const m = S.modes[S.rrIdx];
-  if (!m) return;
-  document.getElementById('rrCounter').textContent = `${S.rrIdx+1} / ${S.modes.length}`;
-  document.getElementById('rrTitle').textContent = m.title;
-  document.getElementById('rrDesc').textContent = m.description;
-  document.getElementById('rrNextBtn').textContent =
-    S.rrIdx < S.modes.length-1 ? 'Siguiente →' : 'Ir a Priorización →';
+  S.rrIdx=Math.min(S.rrIdx,S.modes.length-1);
+  const m=S.modes[S.rrIdx];
+  if(!m) return;
+  document.getElementById('rrCounter').textContent=`${S.rrIdx+1} / ${S.modes.length}`;
+  document.getElementById('rrTitle').textContent=m.title;
+  document.getElementById('rrDesc').textContent=m.description;
+  document.getElementById('rrNextBtn').textContent=S.rrIdx<S.modes.length-1?'Siguiente →':'Ir a Priorización →';
+  const pr=document.getElementById('rrPR');
+  if(m.prevent||m.repair){
+    pr.innerHTML=`<div class="pr-grid">
+      ${m.prevent?`<div class="pr-box"><div class="pr-label prev">Prevenir</div><div class="pr-text">${esc(m.prevent)}</div></div>`:''}
+      ${m.repair?`<div class="pr-box"><div class="pr-label rep">Reparar</div><div class="pr-text">${esc(m.repair)}</div></div>`:''}
+    </div>`;
+  } else { pr.innerHTML=''; }
 }
-function rrNext(){
-  if (S.rrIdx < S.modes.length-1){ S.rrIdx++; renderRR(); }
-  else goTo('prioritize');
-}
-function rrPrev(){ if(S.rrIdx>0){S.rrIdx--;renderRR();} }
+function rrNext(){if(S.rrIdx<S.modes.length-1){S.rrIdx++;renderRR();}else goTo('prioritize');}
+function rrPrev(){if(S.rrIdx>0){S.rrIdx--;renderRR();}}
 
-// ══════════════════════════════════════════════
 // PRIORITIZE
-// ══════════════════════════════════════════════
 function renderPrioritize(){
-  document.getElementById('prioritizeList').innerHTML = S.modes.map((m,i) => {
-    const score = m.impact * m.prob;
-    const sc = score>=15?'score-high':score>=8?'score-med':'score-low';
+  document.getElementById('prioritizeList').innerHTML=S.modes.map((m,i)=>{
+    const score=m.impact*m.prob;
+    const sc=score>=15?'score-high':score>=8?'score-med':'score-low';
     return `
       <div class="mode-card">
         <div class="mode-header">
@@ -902,112 +748,187 @@ function renderPrioritize(){
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
           <div>
             <div class="label" style="margin-bottom:4px">Impacto (1-5)</div>
-            <div class="rate-group">${[1,2,3,4,5].map(v=>`
-              <button class="rate-btn ${m.impact===v?'sel-'+v:''}"
-                onclick="setScore(${m.id},'impact',${v})">${v}</button>`).join('')}
-            </div>
+            <div class="rate-group">${[1,2,3,4,5].map(v=>`<button class="rate-btn ${m.impact===v?'sel-'+v:''}" onclick="setScore(${m.id},'impact',${v})">${v}</button>`).join('')}</div>
           </div>
           <div>
             <div class="label" style="margin-bottom:4px">Probabilidad (1-5)</div>
-            <div class="rate-group">${[1,2,3,4,5].map(v=>`
-              <button class="rate-btn ${m.prob===v?'sel-'+v:''}"
-                onclick="setScore(${m.id},'prob',${v})">${v}</button>`).join('')}
-            </div>
+            <div class="rate-group">${[1,2,3,4,5].map(v=>`<button class="rate-btn ${m.prob===v?'sel-'+v:''}" onclick="setScore(${m.id},'prob',${v})">${v}</button>`).join('')}</div>
           </div>
         </div>
       </div>`;
   }).join('');
 }
-function setScore(id, attr, val){
-  const m=S.modes.find(x=>x.id===id);
-  if(m){ m[attr]=val; renderPrioritize(); }
+function setScore(id,attr,val){const m=S.modes.find(x=>x.id===id);if(m){m[attr]=val;renderPrioritize();}}
+
+// FERRISS UPSIDE
+function renderUpside(){
+  const u=S.ferriss.upside;
+  document.getElementById('upside_conf').value=u.conf||'';
+  document.getElementById('upside_red').value=u.red||'';
+  document.getElementById('upside_fin').value=u.fin||'';
+  document.getElementById('upside_worst').value=u.worst||'';
+}
+async function goInaction(){
+  S.ferriss.upside={
+    conf:document.getElementById('upside_conf').value.trim(),
+    red:document.getElementById('upside_red').value.trim(),
+    fin:document.getElementById('upside_fin').value.trim(),
+    worst:document.getElementById('upside_worst').value.trim()
+  };
+  goTo('inaction');
+  // Auto-generate inaction if fields are empty
+  if(!S.ferriss.inaction.m6 && !S.ferriss.inaction.m12 && !S.ferriss.inaction.m36){
+    document.getElementById('inactionLoading').style.display='block';
+    document.getElementById('inactionContent').style.display='none';
+    try{
+      const res=await aiInaction();
+      S.ferriss.inaction={m6:res.m6||'',m12:res.m12||'',m36:res.m36||''};
+    }catch(e){
+      S.ferriss.inaction={m6:'Completar manualmente.',m12:'Completar manualmente.',m36:'Completar manualmente.'};
+    }
+    document.getElementById('inactionLoading').style.display='none';
+    document.getElementById('inactionContent').style.display='block';
+    renderInaction();
+  }
 }
 
-// ══════════════════════════════════════════════
+async function aiInaction(){
+  const sorted=[...S.modes].sort((a,b)=>b.impact*b.prob-a.impact*a.prob).slice(0,5);
+  const modesSummary=sorted.map(m=>`- ${m.title}: ${m.description}`).join('\n');
+  const res=await orFetch([{
+    role:'system',
+    content:`Sos un analista de riesgo aplicando el framework Fear-Setting de Tim Ferriss.
+Dado un plan y sus riesgos identificados, proyectá el escenario de inacción (statu quo) a 3 horizontes.
+Respondé ÚNICAMENTE con JSON válido, sin markdown.
+{"m6":"Situación a 6 meses si no se ejecuta el plan (2-3 oraciones concretas)","m12":"Situación a 12 meses (2-3 oraciones)","m36":"Situación a 3 años: costos acumulados, oportunidades perdidas, posición competitiva (3-4 oraciones)"}`
+  },{
+    role:'user',
+    content:`PLAN: ${S.plan.title}\n${S.plan.desc}\n\nRIESGOS TOP:\n${modesSummary}\n\nGenerá el análisis de inacción JSON.`
+  }],900);
+  const match=res.match(/\{[\s\S]*\}/);
+  if(!match) throw new Error('no JSON');
+  return JSON.parse(match[0]);
+}
+
+function renderInaction(){
+  const ia=S.ferriss.inaction;
+  document.getElementById('inact_6').value=ia.m6||'';
+  document.getElementById('inact_12').value=ia.m12||'';
+  document.getElementById('inact_36').value=ia.m36||'';
+  renderAsymmetry();
+  // Build asymmetry sliders
+  const rg=document.getElementById('riskGroup');
+  const rwg=document.getElementById('rewardGroup');
+  rg.innerHTML=[1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="rate-btn ${S.ferriss.risk===v?'sel-'+(v<=3?1:v<=6?3:5):''}" onclick="setAsym('risk',${v})">${v}</button>`).join('');
+  rwg.innerHTML=[1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="rate-btn ${S.ferriss.reward===v?'sel-'+(v<=3?1:v<=6?3:5):''}" onclick="setAsym('reward',${v})">${v}</button>`).join('');
+}
+function renderAsymmetry(){
+  document.getElementById('riskFill').style.width=(S.ferriss.risk*10)+'%';
+  document.getElementById('rewardFill').style.width=(S.ferriss.reward*10)+'%';
+  document.getElementById('riskScore').textContent=S.ferriss.risk+'/10';
+  document.getElementById('rewardScore').textContent=S.ferriss.reward+'/10';
+}
+function setAsym(attr,val){
+  S.ferriss[attr]=val;
+  renderInaction();
+}
+
 // SYNTHESIZE
-// ══════════════════════════════════════════════
 async function goSynthesize(){
+  // Save inaction values
+  S.ferriss.inaction={
+    m6:document.getElementById('inact_6').value.trim(),
+    m12:document.getElementById('inact_12').value.trim(),
+    m36:document.getElementById('inact_36').value.trim()
+  };
   goTo('synthesize');
   document.getElementById('synthActions').style.display='none';
-  try {
-    S.synth = await aiSynth();
-  } catch {
-    S.synth = autoSynth();
-  }
+  try{S.synth=await aiSynth();}
+  catch{S.synth=autoSynth();}
   renderSynth(S.synth);
   document.getElementById('synthActions').style.display='flex';
 }
 
 async function aiSynth(){
-  const sorted = [...S.modes].sort((a,b)=>b.impact*b.prob - a.impact*a.prob);
-  const text = sorted.map((m,i)=>
-    `${i+1}. ${m.title} (Score:${m.impact*m.prob})\n${m.description}\nSupuesto: ${m.assumption}`
-  ).join('\n\n');
-  const content = await orFetch([{
+  const sorted=[...S.modes].sort((a,b)=>b.impact*b.prob-a.impact*a.prob);
+  const mText=sorted.map((m,i)=>`${i+1}. ${m.title} (Score:${m.impact*m.prob})\n${m.description}\nPrevenir: ${m.prevent}\nReparar: ${m.repair}`).join('\n\n');
+  const u=S.ferriss.upside;
+  const ia=S.ferriss.inaction;
+  const content=await orFetch([{
     role:'system',
-    content:`Sos un analista de premortem. Dado un plan y sus modos de fallo priorizados, generás una síntesis ejecutiva.
+    content:`Sos un analista de premortem integrando Gary Klein y Tim Ferriss.
 Respondé SOLO con JSON válido, sin texto extra ni markdown.
-{"most_likely":"El fallo más probable y por qué (2 oraciones)","most_dangerous":"El fallo más peligroso aunque sea menos probable (2 oraciones)","hidden_assumption":"El supuesto más peligroso que el usuario no cuestionó (1 oración)","revised_plan":["Revisión accionable 1","Revisión accionable 2","Revisión accionable 3"],"checklist":["Item pre-lanzamiento 1","Item 2","Item 3","Item 4"]}`
+{"most_likely":"Fallo más probable y por qué (2 oraciones)","most_dangerous":"Fallo más peligroso (2 oraciones)","hidden_assumption":"Supuesto más peligroso no cuestionado (1 oración)","ferriss_verdict":"Diagnóstico de la asimetría: ¿conviene actuar o no según Ferriss? (2-3 oraciones integrando inacción y upside)","revised_plan":["Revisión accionable 1","Revisión 2","Revisión 3","Revisión 4"],"checklist":["Item 1","Item 2","Item 3","Item 4","Item 5"]}`
   },{
     role:'user',
-    content:`PLAN: ${S.plan.title}\n${S.plan.desc}\n\nMODOS DE FALLO:\n${text}\n\nGenerá la síntesis JSON.`
-  }], 1200);
-  const match = content.match(/\{[\s\S]*\}/);
+    content:`PLAN: ${S.plan.title}\n${S.plan.desc}
+
+MODOS DE FALLO (Klein):\n${mText}
+
+UPSIDE (Ferriss Pág. 2):\n- Confianza/Aprendizaje: ${u.conf}\n- Red/Reputación: ${u.red}\n- Valor financiero: ${u.fin}\n- Peor caso: ${u.worst}
+
+COSTO DE INACCIÓN (Ferriss Pág. 3):\n- 6 meses: ${ia.m6}\n- 12 meses: ${ia.m12}\n- 3 años: ${ia.m36}
+
+ASIMETRÍA: Riesgo de actuar ${S.ferriss.risk}/10 · Recompensa ${S.ferriss.reward}/10
+
+Generá la síntesis integrada JSON.`
+  }],1500);
+  const match=content.match(/\{[\s\S]*\}/);
   if(!match) throw new Error('no JSON');
   return JSON.parse(match[0]);
 }
 
 function autoSynth(){
-  const s = [...S.modes].sort((a,b)=>b.impact*b.prob-a.impact*a.prob);
+  const s=[...S.modes].sort((a,b)=>b.impact*b.prob-a.impact*a.prob);
+  const ia=S.ferriss.inaction;
   return {
-    most_likely: s[0]?.title+': '+s[0]?.description,
-    most_dangerous: (s.find(m=>m.impact>=4)||s[0])?.title+': '+(s.find(m=>m.impact>=4)||s[0])?.description,
-    hidden_assumption: s[0]?.assumption||'Revisar los supuestos de cada modo de fallo.',
-    revised_plan: s.slice(0,3).map(m=>`Mitigar: ${m.title}`),
-    checklist: ['Verificar supuestos de demanda con datos reales','Confirmar estructura legal y protecciones','Establecer KPIs de salida para los primeros 90 días','Documentar plan de contingencia para el fallo más probable']
+    most_likely:s[0]?.title+': '+s[0]?.description,
+    most_dangerous:(s.find(m=>m.impact>=4)||s[0])?.title+': '+(s.find(m=>m.impact>=4)||s[0])?.description,
+    hidden_assumption:s[0]?.assumption||'Revisar supuestos de cada modo.',
+    ferriss_verdict:`Riesgo de actuar: ${S.ferriss.risk}/10. Recompensa potencial: ${S.ferriss.reward}/10. ${S.ferriss.reward>S.ferriss.risk?'La asimetría es favorable: el upside supera el riesgo.':'Revisar si el upside justifica el riesgo identificado.'} A 3 años, el costo de no actuar es: ${ia.m36||'no especificado'}.`,
+    revised_plan:s.slice(0,4).map(m=>`Mitigar: ${m.title}. ${m.prevent}`),
+    checklist:['Verificar supuestos clave con datos reales','Confirmar plan de contingencia para fallo crítico','Establecer KPIs de salida para los primeros 90 días','Revisar costo de inacción en próxima reunión de dirección','Documentar prevención y reparación de los 3 modos críticos']
   };
 }
 
 function renderSynth(s){
-  document.getElementById('synthesisContent').innerHTML = `
+  document.getElementById('synthesisContent').innerHTML=`
     <div class="synth-card"><div class="synth-label likely">⚠ Fallo más probable</div><div class="synth-content">${esc(s.most_likely)}</div></div>
     <div class="synth-card"><div class="synth-label danger">🔴 Fallo más peligroso</div><div class="synth-content">${esc(s.most_dangerous)}</div></div>
     <div class="synth-card"><div class="synth-label hidden">◈ Supuesto oculto</div><div class="synth-content">${esc(s.hidden_assumption)}</div></div>
+    <div class="synth-card"><div class="synth-label ferriss-s">⚖ Veredicto Ferriss</div><div class="synth-content">${esc(s.ferriss_verdict)}</div></div>
     <div class="synth-card">
       <div class="synth-label action">✦ Plan revisado</div>
-      <div class="synth-content">
-        ${(s.revised_plan||[]).map((r,i)=>`<div class="revision-item"><span class="revision-num">${i+1}.</span><span>${esc(r)}</span></div>`).join('')}
-      </div>
+      <div class="synth-content">${(s.revised_plan||[]).map((r,i)=>`<div class="revision-item"><span class="revision-num">${i+1}.</span><span>${esc(r)}</span></div>`).join('')}</div>
     </div>
     <div class="synth-card">
       <div class="synth-label" style="color:var(--muted)">☑ Checklist pre-lanzamiento</div>
-      <div class="synth-content">
-        ${(s.checklist||[]).map(c=>`<div class="check-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div><span>${esc(c)}</span></div>`).join('')}
-      </div>
+      <div class="synth-content">${(s.checklist||[]).map(c=>`<div class="check-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div><span>${esc(c)}</span></div>`).join('')}</div>
     </div>`;
 }
 
-// ══════════════════════════════════════════════
 // REPORT
-// ══════════════════════════════════════════════
 function renderReport(){
   if(!S.synth) return;
   const s=S.synth;
-  const critical = S.modes.filter(m=>m.impact*m.prob>=15);
-  const medium   = S.modes.filter(m=>{ const sc=m.impact*m.prob; return sc>=8&&sc<15; });
-  const low      = S.modes.filter(m=>m.impact*m.prob<8);
-  const now = new Date().toLocaleDateString('es-AR',{year:'numeric',month:'long',day:'numeric'});
-  const modelName = MODELS.find(m=>m.id===S.model)?.name||S.model;
+  const critical=S.modes.filter(m=>m.impact*m.prob>=15);
+  const medium=S.modes.filter(m=>{const sc=m.impact*m.prob;return sc>=8&&sc<15;});
+  const low=S.modes.filter(m=>m.impact*m.prob<8);
+  const now=new Date().toLocaleDateString('es-AR',{year:'numeric',month:'long',day:'numeric'});
+  const modelName=MODELS.find(m=>m.id===S.model)?.name||S.model;
+  const ia=S.ferriss.inaction; const u=S.ferriss.upside;
+  const asymFav=S.ferriss.reward>S.ferriss.risk;
 
-  document.getElementById('reportContent').innerHTML = `
+  document.getElementById('reportContent').innerHTML=`
     <div class="report-header">
-      <div style="font-size:11px;opacity:.7;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Reporte Premortem</div>
+      <div style="font-size:11px;opacity:.7;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Análisis Integrado · Klein + Ferriss</div>
       <div style="font-size:22px;font-weight:700;letter-spacing:-.3px;margin-bottom:3px">${esc(S.plan.title)}</div>
       <div style="font-size:12px;opacity:.75">${now} · ${modelName}</div>
       <div class="report-kpi-grid">
         <div class="kpi-box"><div class="kpi-num">${S.modes.length}</div><div class="kpi-label">Modos totales</div></div>
         <div class="kpi-box"><div class="kpi-num">${critical.length}</div><div class="kpi-label">Score ≥ 15</div></div>
-        <div class="kpi-box"><div class="kpi-num">${(s.revised_plan||[]).length}</div><div class="kpi-label">Revisiones</div></div>
+        <div class="kpi-box"><div class="kpi-num" style="color:${asymFav?'#86efac':'#fca5a5'}">${S.ferriss.reward}/${S.ferriss.risk}</div><div class="kpi-label">Reward / Riesgo</div></div>
+        <div class="kpi-box"><div class="kpi-num">${asymFav?'✓':'!'}</div><div class="kpi-label">Asimetría ${asymFav?'fav.':'desfav.'}</div></div>
       </div>
     </div>
 
@@ -1016,14 +937,17 @@ function renderReport(){
       <div style="font-size:15px;font-weight:600;line-height:1.5">${esc(s.revised_plan?.[0]||s.most_likely)}</div>
     </div>
 
+    <!-- MÓDULO KLEIN -->
+    <div class="section-divider"><div class="section-divider-line"></div><div class="section-divider-label klein">Módulo 1 · Gary Klein</div><div class="section-divider-line"></div></div>
+
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
       <div class="card" style="border-top:2px solid var(--risk-med)">
         <div class="synth-label likely" style="margin-bottom:6px">Más probable</div>
-        <div style="font-size:12px;line-height:1.6;color:var(--muted)">${esc(s.most_likely.substring(0,130))}${s.most_likely.length>130?'...':''}</div>
+        <div style="font-size:12px;line-height:1.6;color:var(--muted)">${esc((s.most_likely||'').substring(0,150))}</div>
       </div>
       <div class="card" style="border-top:2px solid var(--risk-high)">
         <div class="synth-label danger" style="margin-bottom:6px">Más peligroso</div>
-        <div style="font-size:12px;line-height:1.6;color:var(--muted)">${esc(s.most_dangerous.substring(0,130))}${s.most_dangerous.length>130?'...':''}</div>
+        <div style="font-size:12px;line-height:1.6;color:var(--muted)">${esc((s.most_dangerous||'').substring(0,150))}</div>
       </div>
     </div>
 
@@ -1038,7 +962,10 @@ function renderReport(){
             <span class="score-pill score-high">Score: ${m.impact*m.prob}</span>
           </div>
           <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-left:34px">${esc(m.description)}</div>
-          ${m.assumption?`<div class="assumption-box" style="margin-left:34px;margin-top:6px"><strong>Supuesto</strong>${esc(m.assumption)}</div>`:''}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-left:34px;margin-top:6px">
+            ${m.prevent?`<div class="pr-box"><div class="pr-label prev">Prevenir</div><div class="pr-text">${esc(m.prevent)}</div></div>`:''}
+            ${m.repair?`<div class="pr-box"><div class="pr-label rep">Reparar</div><div class="pr-text">${esc(m.repair)}</div></div>`:''}
+          </div>
         </div>`).join('')}
     </div>`:'' }
 
@@ -1046,60 +973,97 @@ function renderReport(){
     <div class="card">
       <div class="card-title" style="color:var(--muted);margin-bottom:12px">Otros modos de fallo</div>
       ${[...medium,...low].sort((a,b)=>b.impact*b.prob-a.impact*a.prob).map(m=>`
-        <div style="display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border)">
-          <span class="score-pill ${m.impact*m.prob>=8?'score-med':'score-low'}" style="margin-top:1px">Score: ${m.impact*m.prob}</span>
-          <div>
-            <div style="font-weight:600;font-size:13px">${esc(m.title)}</div>
-            <div style="font-size:12px;color:var(--muted)">${esc(m.description.substring(0,90))}...</div>
+        <div style="padding:9px 0;border-bottom:1px solid var(--border)">
+          <div style="display:flex;gap:8px;align-items:flex-start">
+            <span class="score-pill ${m.impact*m.prob>=8?'score-med':'score-low'}" style="margin-top:1px">Score: ${m.impact*m.prob}</span>
+            <div>
+              <div style="font-weight:600;font-size:13px">${esc(m.title)}</div>
+              <div style="font-size:12px;color:var(--muted)">${esc(m.description.substring(0,90))}...</div>
+            </div>
           </div>
+          ${m.prevent?`<div style="font-size:11px;color:var(--risk-low);margin-top:4px;margin-left:66px">▶ Prevenir: ${esc(m.prevent)}</div>`:''}
         </div>`).join('')}
+    </div>`:'' }
+
+    <!-- MÓDULO FERRISS -->
+    <div class="section-divider"><div class="section-divider-line"></div><div class="section-divider-label ferriss">Módulo 2 · Tim Ferriss</div><div class="section-divider-line"></div></div>
+
+    <div class="card" style="border:1px solid #ddd6fe">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--ferriss);margin-bottom:10px">⚖ Veredicto Fear-Setting</div>
+      <div style="font-size:14px;line-height:1.7;color:var(--text)">${esc(s.ferriss_verdict)}</div>
+      <div style="display:flex;gap:16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <div style="text-align:center">
+          <div style="font-size:22px;font-weight:700;color:var(--risk-high)">${S.ferriss.risk}/10</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px">Riesgo de actuar</div>
+        </div>
+        <div style="flex:1;display:flex;align-items:center;font-size:18px;justify-content:center;color:var(--muted)">vs</div>
+        <div style="text-align:center">
+          <div style="font-size:22px;font-weight:700;color:var(--risk-low)">${S.ferriss.reward}/10</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px">Recompensa potencial</div>
+        </div>
+        <div style="flex:1;display:flex;align-items:center;font-size:18px;justify-content:center;color:var(--muted)">→</div>
+        <div style="text-align:center">
+          <div style="font-size:22px;font-weight:700;color:${asymFav?'var(--risk-low)':'var(--risk-high)'}">${asymFav?'✓':'!'}</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px">${asymFav?'Favorable':'Revisar'}</div>
+        </div>
+      </div>
+    </div>
+
+    ${ia.m6||ia.m12||ia.m36?`
+    <div class="card" style="border:1px solid #ddd6fe">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--ferriss);margin-bottom:10px">Costo del statu quo</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        ${ia.m6?`<div style="background:var(--ferriss-light);border-radius:var(--radius-sm);padding:12px"><div style="font-size:10px;font-weight:700;color:var(--ferriss);text-transform:uppercase;margin-bottom:4px">6 meses</div><div style="font-size:12px;color:var(--muted);line-height:1.5">${esc(ia.m6)}</div></div>`:''}
+        ${ia.m12?`<div style="background:var(--ferriss-light);border-radius:var(--radius-sm);padding:12px"><div style="font-size:10px;font-weight:700;color:var(--ferriss);text-transform:uppercase;margin-bottom:4px">12 meses</div><div style="font-size:12px;color:var(--muted);line-height:1.5">${esc(ia.m12)}</div></div>`:''}
+        ${ia.m36?`<div style="background:#fdf4ff;border-radius:var(--radius-sm);padding:12px"><div style="font-size:10px;font-weight:700;color:#be185d;text-transform:uppercase;margin-bottom:4px">3 años</div><div style="font-size:12px;color:var(--muted);line-height:1.5">${esc(ia.m36)}</div></div>`:''}
+      </div>
+    </div>`:'' }
+
+    ${u.conf||u.red||u.fin?`
+    <div class="card" style="border:1px solid #ddd6fe">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--ferriss);margin-bottom:10px">Upside del intento</div>
+      ${u.conf?`<div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:2px">CONFIANZA / APRENDIZAJE</div><div style="font-size:13px;line-height:1.6">${esc(u.conf)}</div></div>`:''}
+      ${u.red?`<div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:2px">RED / REPUTACIÓN</div><div style="font-size:13px;line-height:1.6">${esc(u.red)}</div></div>`:''}
+      ${u.fin?`<div><div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:2px">VALOR FINANCIERO / ESTRATÉGICO</div><div style="font-size:13px;line-height:1.6">${esc(u.fin)}</div></div>`:''}
     </div>`:'' }
 
     <div class="card">
       <div class="card-title" style="margin-bottom:12px">Plan revisado</div>
-      ${(s.revised_plan||[]).map((r,i)=>`
-        <div class="revision-item"><span class="revision-num">${i+1}.</span><span style="font-size:13px;line-height:1.6">${esc(r)}</span></div>`).join('')}
+      ${(s.revised_plan||[]).map((r,i)=>`<div class="revision-item"><span class="revision-num">${i+1}.</span><span style="font-size:13px;line-height:1.6">${esc(r)}</span></div>`).join('')}
     </div>
 
     <div class="card">
       <div class="card-title" style="margin-bottom:12px">☑ Checklist pre-lanzamiento</div>
-      ${(s.checklist||[]).map(c=>`
-        <div class="check-item">
-          <div class="check-box" onclick="this.classList.toggle('checked')"></div>
-          <span style="font-size:13px">${esc(c)}</span>
-        </div>`).join('')}
+      ${(s.checklist||[]).map(c=>`<div class="check-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div><span style="font-size:13px">${esc(c)}</span></div>`).join('')}
     </div>
 
     <div style="text-align:center;padding:14px 0;color:var(--muted2);font-size:11px">
-      Generado con PremortemAI · Método Gary Klein (HBR 2007) · ${now}
+      PremortemAI · Gary Klein (HBR 2007) + Tim Ferriss (Fear-Setting) · ${now}
     </div>`;
 }
 
-// ══════════════════════════════════════════════
 // HISTORY
-// ══════════════════════════════════════════════
 function save(){
   const e={
-    id:Date.now(), title:S.plan.title,
-    date:new Date().toLocaleDateString('es-AR'),
-    count:S.modes.length, plan:S.plan, modes:S.modes, synth:S.synth
+    id:Date.now(),title:S.plan.title,date:new Date().toLocaleDateString('es-AR'),
+    count:S.modes.length,plan:S.plan,modes:S.modes,synth:S.synth,ferriss:S.ferriss
   };
   S.hist.unshift(e);
   if(S.hist.length>20) S.hist=S.hist.slice(0,20);
-  localStorage.setItem('pm_hist', JSON.stringify(S.hist));
+  localStorage.setItem('pm_hist4',JSON.stringify(S.hist));
   toast('Guardado en historial','success');
 }
 function renderHistory(){
   const el=document.getElementById('historyList');
   if(!S.hist.length){
-    el.innerHTML='<div class="empty"><div class="empty-icon">📋</div>No hay premortems guardados aún.<br>Hacé clic en "+ Nuevo premortem" para empezar.</div>';
+    el.innerHTML='<div class="empty"><div class="empty-icon">📋</div>No hay análisis guardados aún.<br>Hacé clic en "+ Nuevo análisis" para empezar.</div>';
     return;
   }
   el.innerHTML=S.hist.map(h=>`
     <div class="history-card" onclick="loadHist(${h.id})">
       <div>
         <div class="history-title">${esc(h.title)}</div>
-        <div class="history-meta">${h.date} · ${h.count} modos de fallo</div>
+        <div class="history-meta">${h.date} · ${h.count} modos${h.ferriss?.inaction?.m6?' · Ferriss incluido':''}</div>
       </div>
       <button class="btn-ghost" onclick="delHist(event,${h.id})">✕</button>
     </div>`).join('');
@@ -1108,70 +1072,70 @@ function loadHist(id){
   const h=S.hist.find(x=>x.id===id);
   if(!h) return;
   S.plan=h.plan; S.modes=h.modes; S.synth=h.synth; S.rrIdx=0;
+  S.ferriss=h.ferriss||{upside:{conf:'',red:'',fin:'',worst:''},inaction:{m6:'',m12:'',m36:''},risk:3,reward:8};
   goTo('report');
 }
 function delHist(e,id){
   e.stopPropagation();
   S.hist=S.hist.filter(x=>x.id!==id);
-  localStorage.setItem('pm_hist',JSON.stringify(S.hist));
+  localStorage.setItem('pm_hist4',JSON.stringify(S.hist));
   renderHistory();
 }
 
-// ══════════════════════════════════════════════
 // PDF
-// ══════════════════════════════════════════════
 function exportPDF(){
-  const {jsPDF}=window.jspdf;
+  const{jsPDF}=window.jspdf;
   const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
-  const W=190, M=10; let y=20;
+  const W=190,M=10;let y=20;
   const ln=(t,sz,bold,color)=>{
-    doc.setFontSize(sz); doc.setFont('helvetica',bold?'bold':'normal');
+    doc.setFontSize(sz);doc.setFont('helvetica',bold?'bold':'normal');
     doc.setTextColor(...(color||[36,31,21]));
     doc.splitTextToSize(String(t),W).forEach(l=>{
       if(y>275){doc.addPage();y=20;}
-      doc.text(l,M,y); y+=sz*.45;
-    });
-    y+=1;
+      doc.text(l,M,y);y+=sz*.45;
+    });y+=1;
   };
-  const s=S.synth||{};
-  doc.setFillColor(11,102,105); doc.rect(0,0,210,46,'F');
-  doc.setFontSize(20); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
-  doc.text('PREMORTEM REPORT',M,20);
-  doc.setFontSize(12); doc.setFont('helvetica','normal'); doc.setTextColor(200,235,235);
-  doc.text(S.plan.title||'',M,30);
-  doc.setFontSize(10); doc.setTextColor(180,220,220);
-  doc.text(`${new Date().toLocaleDateString('es-AR')} · ${S.modes.length} modos de fallo`,M,38);
-  y=54;
-  if(s.most_likely){ln('FALLO MÁS PROBABLE',9,true,[249,115,22]); ln(s.most_likely,10,false,[80,70,55]); y+=3;}
-  if(s.most_dangerous){ln('FALLO MÁS PELIGROSO',9,true,[180,50,50]); ln(s.most_dangerous,10,false,[80,70,55]); y+=3;}
-  if(s.hidden_assumption){ln('SUPUESTO OCULTO',9,true,[11,102,105]); ln(s.hidden_assumption,10,false,[80,70,55]); y+=3;}
+  const s=S.synth||{};const ia=S.ferriss.inaction;
+  doc.setFillColor(11,102,105);doc.rect(0,0,210,50,'F');
+  doc.setFontSize(9);doc.setFont('helvetica','bold');doc.setTextColor(180,235,230);
+  doc.text('ANÁLISIS INTEGRADO · KLEIN + FERRISS',M,14);
+  doc.setFontSize(20);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);
+  doc.text('PREMORTEM REPORT',M,24);
+  doc.setFontSize(12);doc.setFont('helvetica','normal');doc.setTextColor(200,235,235);
+  doc.text(S.plan.title||'',M,33);
+  doc.setFontSize(10);doc.setTextColor(180,220,220);
+  doc.text(`${new Date().toLocaleDateString('es-AR')} · ${S.modes.length} modos · Riesgo: ${S.ferriss.risk}/10 · Recompensa: ${S.ferriss.reward}/10`,M,41);
+  y=58;
+  if(s.most_likely){ln('FALLO MÁS PROBABLE',9,true,[249,115,22]);ln(s.most_likely,10,false,[80,70,55]);y+=2;}
+  if(s.most_dangerous){ln('FALLO MÁS PELIGROSO',9,true,[180,50,50]);ln(s.most_dangerous,10,false,[80,70,55]);y+=2;}
+  if(s.hidden_assumption){ln('SUPUESTO OCULTO',9,true,[11,102,105]);ln(s.hidden_assumption,10,false,[80,70,55]);y+=2;}
+  if(s.ferriss_verdict){ln('VEREDICTO FERRISS',9,true,[109,40,217]);ln(s.ferriss_verdict,10,false,[80,70,55]);y+=2;}
+  if(ia.m36){ln('COSTO DE INACCIÓN A 3 AÑOS',9,true,[190,24,93]);ln(ia.m36,10,false,[80,70,55]);y+=2;}
   if(s.revised_plan){
     ln('PLAN REVISADO',9,true,[56,142,90]);
-    s.revised_plan.forEach((r,i)=>ln(`${i+1}. ${r}`,10,false,[80,70,55]));
-    y+=3;
+    s.revised_plan.forEach((r,i)=>ln(`${i+1}. ${r}`,10,false,[80,70,55]));y+=3;
   }
-  ln('MODOS DE FALLO',11,true,[36,31,21]); y+=2;
+  ln('MODOS DE FALLO',11,true,[36,31,21]);y+=2;
   S.modes.forEach((m,i)=>{
     ln(`${i+1}. ${m.title} (Score: ${m.impact*m.prob})`,10,true,[36,31,21]);
-    ln(m.description,9,false,[100,90,75]); y+=2;
+    ln(m.description,9,false,[100,90,75]);
+    if(m.prevent){ln('Prevenir: '+m.prevent,8,false,[56,142,90]);}
+    if(m.repair){ln('Reparar: '+m.repair,8,false,[180,100,0]);}
+    y+=2;
   });
   doc.save(`premortem-${(S.plan.title||'report').replace(/\s+/g,'-').toLowerCase()}.pdf`);
   toast('PDF descargado','success');
 }
 
-// ══════════════════════════════════════════════
 // UTILS
-// ══════════════════════════════════════════════
-function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function toast(msg,type){
   const t=document.getElementById('toast');
-  t.textContent=msg; t.className='toast show'+(type?' '+type:'');
-  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2800);
+  t.textContent=msg;t.className='toast show'+(type?' '+type:'');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800);
 }
 
-// ══════════════════════════════════════════════
 // INIT
-// ══════════════════════════════════════════════
 renderHistory();
 renderSettings();
 </script>
