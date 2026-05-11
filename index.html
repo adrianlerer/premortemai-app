@@ -4,1334 +4,1176 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>PremortemAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-  :root {
-    --bg: #09090b;
-    --surface: #141418;
-    --surface2: #1c1c22;
-    --border: #27272a;
-    --border2: #3f3f46;
-    --text: #fafafa;
-    --muted: #71717a;
-    --muted2: #a1a1aa;
-    --accent: #6366f1;
-    --accent-dim: #4f46e5;
-    --accent-glow: rgba(99,102,241,0.15);
-    --red: #ef4444;
-    --red-dim: rgba(239,68,68,0.12);
-    --orange: #f97316;
-    --orange-dim: rgba(249,115,22,0.12);
-    --yellow: #eab308;
-    --yellow-dim: rgba(234,179,8,0.12);
-    --green: #22c55e;
-    --green-dim: rgba(34,197,94,0.12);
-    --radius: 10px;
-    --radius-sm: 6px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    font-size: 14px;
-    line-height: 1.5;
-  }
-  .app { max-width: 780px; margin: 0 auto; padding: 24px 16px 80px; }
+:root {
+  --bg:       hsl(45,12%,97%);
+  --bg2:      hsl(40,14%,98%);
+  --border:   hsl(35,10%,83%);
+  --border2:  hsl(35,10%,73%);
+  --text:     hsl(36,18%,13%);
+  --muted:    hsl(36,8%,45%);
+  --muted2:   hsl(36,8%,60%);
+  --surface:  hsl(38,10%,92%);
+  --primary:  hsl(184,97%,22%);
+  --primary-fg: #fff;
+  --primary-hover: hsl(184,97%,18%);
+  --primary-light: hsl(184,30%,90%);
+  --primary-lighter: hsl(184,30%,95%);
+  --risk-high:   hsl(0,72%,45%);
+  --risk-high-bg:hsl(0,72%,95%);
+  --risk-med:    hsl(34,85%,47%);
+  --risk-med-bg: hsl(34,85%,95%);
+  --risk-low:    hsl(142,55%,38%);
+  --risk-low-bg: hsl(142,55%,95%);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --shadow: 0 1px 3px rgba(36,31,21,.08), 0 1px 2px rgba(36,31,21,.05);
+  --shadow-md: 0 4px 12px rgba(36,31,21,.1), 0 2px 4px rgba(36,31,21,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'DM Sans',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;font-size:14px;line-height:1.5;
+}
+.app{max-width:720px;margin:0 auto;padding:0 16px 80px;}
 
-  /* NAV */
-  .nav {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 0; margin-bottom: 32px;
-    border-bottom: 1px solid var(--border);
-  }
-  .nav-logo { font-weight: 700; font-size: 15px; letter-spacing: -0.3px; color: var(--text); }
-  .nav-logo span { color: var(--accent); }
-  .nav-actions { display: flex; gap: 8px; }
-  .btn-icon {
-    background: var(--surface2); border: 1px solid var(--border);
-    color: var(--muted2); border-radius: var(--radius-sm);
-    padding: 6px 10px; font-size: 12px; cursor: pointer;
-    transition: all .15s; display: flex; align-items: center; gap: 5px;
-  }
-  .btn-icon:hover { border-color: var(--border2); color: var(--text); }
+/* NAV */
+.nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 0 14px;margin-bottom:28px;
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  display:flex;align-items:center;gap:8px;
+  font-weight:700;font-size:16px;letter-spacing:-.3px;
+  color:var(--text);text-decoration:none;cursor:pointer;
+}
+.logo-icon{
+  width:28px;height:28px;background:var(--primary);
+  border-radius:7px;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;
+}
+.logo-icon svg{width:16px;height:16px;}
+.nav-actions{display:flex;gap:6px;}
+.btn-ghost{
+  background:transparent;border:1px solid var(--border);color:var(--muted);
+  border-radius:var(--radius-sm);padding:6px 12px;
+  font-size:13px;font-family:inherit;cursor:pointer;
+  transition:all .15s;display:inline-flex;align-items:center;gap:5px;
+  font-weight:500;
+}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text);background:var(--surface);}
 
-  /* STEPS */
-  .steps {
-    display: flex; gap: 4px; margin-bottom: 28px;
-    overflow-x: auto; padding-bottom: 4px;
-  }
-  .step {
-    display: flex; align-items: center; gap: 6px; padding: 6px 12px;
-    border-radius: 20px; font-size: 12px; font-weight: 500; white-space: nowrap;
-    color: var(--muted); background: transparent; transition: all .2s;
-  }
-  .step.active { background: var(--accent-glow); color: var(--accent); }
-  .step.done { color: var(--green); }
-  .step-num {
-    width: 18px; height: 18px; border-radius: 50%; display: flex;
-    align-items: center; justify-content: center; font-size: 10px;
-    font-weight: 700; border: 1px solid currentColor; flex-shrink: 0;
-  }
-  .step.done .step-num { background: var(--green); border-color: var(--green); color: #000; font-size: 9px; }
+/* PROGRESS BAR */
+.progress-bar{
+  display:flex;gap:0;margin-bottom:28px;
+  background:var(--surface);border-radius:var(--radius-sm);
+  padding:3px;overflow:hidden;
+}
+.progress-step{
+  flex:1;text-align:center;padding:7px 4px;font-size:11px;font-weight:500;
+  color:var(--muted2);border-radius:4px;cursor:default;transition:all .2s;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.progress-step.active{background:var(--primary);color:#fff;}
+.progress-step.done{color:var(--primary);font-weight:600;}
 
-  /* SCREENS */
-  .screen { display: none; }
-  .screen.active { display: block; }
+/* SCREENS */
+.screen{display:none;}
+.screen.active{display:block;}
 
-  /* CARDS */
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
-  }
-  .card-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
-  .card-desc { color: var(--muted2); font-size: 13px; margin-bottom: 16px; line-height: 1.6; }
+/* HERO */
+.hero{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:36px 32px;
+  margin-bottom:20px;text-align:center;
+}
+.hero-badge{
+  display:inline-block;background:var(--primary-light);color:var(--primary);
+  font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;
+  margin-bottom:16px;letter-spacing:.3px;text-transform:uppercase;
+}
+.hero-title{font-size:26px;font-weight:700;letter-spacing:-.4px;margin-bottom:8px;line-height:1.2;}
+.hero-sub{color:var(--muted);font-size:15px;line-height:1.6;max-width:420px;margin:0 auto 24px;}
+.hero-steps{
+  display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:24px;
+}
+.hero-step{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:6px 12px;font-size:12px;
+  color:var(--muted);display:flex;align-items:center;gap:5px;
+}
+.hero-step-num{
+  width:16px;height:16px;border-radius:50%;background:var(--primary);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:700;flex-shrink:0;
+}
 
-  /* FORM */
-  .field { margin-bottom: 16px; }
-  .label { display: block; font-size: 12px; font-weight: 500; color: var(--muted2); margin-bottom: 6px; letter-spacing: 0.3px; text-transform: uppercase; }
-  .input, .textarea, .select {
-    width: 100%; background: var(--surface2); border: 1px solid var(--border);
-    border-radius: var(--radius-sm); color: var(--text); font-size: 14px;
-    padding: 9px 12px; font-family: inherit; transition: border-color .15s;
-    outline: none;
-  }
-  .input:focus, .textarea:focus, .select:focus { border-color: var(--accent); }
-  .textarea { resize: vertical; min-height: 90px; }
-  .select { cursor: pointer; }
-  option { background: var(--surface2); }
-  .input-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
-  .input-row { display: flex; gap: 10px; align-items: flex-end; }
-  .input-row .input { flex: 1; }
+/* CARDS */
+.card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.card-title{font-weight:700;font-size:16px;margin-bottom:2px;letter-spacing:-.2px;}
+.card-desc{color:var(--muted);font-size:13px;margin-bottom:18px;line-height:1.6;}
 
-  /* BUTTONS */
-  .btn-primary {
-    background: var(--accent); color: #fff; border: none;
-    border-radius: var(--radius-sm); padding: 10px 20px;
-    font-size: 14px; font-weight: 600; cursor: pointer;
-    transition: background .15s; display: inline-flex; align-items: center; gap: 7px;
-  }
-  .btn-primary:hover { background: var(--accent-dim); }
-  .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
-  .btn-secondary {
-    background: var(--surface2); color: var(--muted2); border: 1px solid var(--border);
-    border-radius: var(--radius-sm); padding: 9px 18px;
-    font-size: 14px; font-weight: 500; cursor: pointer;
-    transition: all .15s; display: inline-flex; align-items: center; gap: 7px;
-  }
-  .btn-secondary:hover { border-color: var(--border2); color: var(--text); }
-  .btn-ghost {
-    background: transparent; color: var(--muted); border: none;
-    padding: 6px 10px; font-size: 13px; cursor: pointer;
-    border-radius: var(--radius-sm); transition: color .15s;
-    display: inline-flex; align-items: center; gap: 5px;
-  }
-  .btn-ghost:hover { color: var(--text); }
-  .btn-danger {
-    background: var(--red-dim); color: var(--red); border: 1px solid rgba(239,68,68,.2);
-    border-radius: var(--radius-sm); padding: 5px 10px;
-    font-size: 12px; font-weight: 500; cursor: pointer; transition: all .15s;
-  }
-  .btn-danger:hover { background: rgba(239,68,68,.2); }
-  .actions { display: flex; gap: 10px; margin-top: 20px; align-items: center; }
-  .actions-right { margin-left: auto; }
+/* FORM */
+.field{margin-bottom:16px;}
+.label{
+  display:block;font-size:12px;font-weight:600;color:var(--muted);
+  margin-bottom:6px;letter-spacing:.3px;text-transform:uppercase;
+}
+.input,.textarea,.select{
+  width:100%;background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--text);font-size:14px;
+  padding:9px 12px;font-family:inherit;transition:border-color .15s;
+  outline:none;
+}
+.input:focus,.textarea:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-light);}
+.textarea{resize:vertical;min-height:88px;line-height:1.6;}
+.select{cursor:pointer;-webkit-appearance:none;}
+.input-hint{font-size:11px;color:var(--muted2);margin-top:4px;}
+.input-row{display:flex;gap:8px;align-items:flex-end;}
+.input-row .input{flex:1;}
 
-  /* FAILURE MODE CARD */
-  .mode-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
-    position: relative; transition: border-color .2s;
-  }
-  .mode-card:hover { border-color: var(--border2); }
-  .mode-card.editing { border-color: var(--accent); }
-  .mode-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
-  .mode-num {
-    width: 24px; height: 24px; border-radius: 50%; background: var(--accent-glow);
-    color: var(--accent); display: flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
-  }
-  .mode-title { font-weight: 600; font-size: 14px; flex: 1; }
-  .mode-title-input {
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 4px; color: var(--text); font-size: 14px; font-weight: 600;
-    padding: 4px 8px; width: 100%; font-family: inherit; outline: none;
-  }
-  .mode-title-input:focus { border-color: var(--accent); }
-  .mode-desc { color: var(--muted2); font-size: 13px; line-height: 1.6; margin-bottom: 8px; }
-  .mode-desc-input {
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 4px; color: var(--text); font-size: 13px;
-    padding: 6px 8px; width: 100%; font-family: inherit; outline: none;
-    resize: vertical; min-height: 70px; line-height: 1.6;
-  }
-  .mode-desc-input:focus { border-color: var(--accent); }
-  .mode-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-  .badge {
-    font-size: 11px; font-weight: 600; padding: 2px 8px;
-    border-radius: 10px; letter-spacing: 0.2px;
-  }
-  .badge-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(239,68,68,.25); }
-  .badge-orange { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(249,115,22,.25); }
-  .badge-yellow { background: var(--yellow-dim); color: var(--yellow); border: 1px solid rgba(234,179,8,.25); }
-  .badge-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,.25); }
-  .badge-purple { background: var(--accent-glow); color: var(--accent); border: 1px solid rgba(99,102,241,.25); }
-  .mode-actions { display: flex; gap: 6px; margin-top: 10px; }
-  .assumption-box {
-    background: var(--surface2); border-left: 2px solid var(--accent);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    padding: 8px 12px; margin-top: 8px; font-size: 12px; color: var(--muted2);
-  }
-  .assumption-box strong { color: var(--accent); display: block; font-size: 11px; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
-  .warnings-list { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
-  .warning-item {
-    font-size: 12px; color: var(--muted2); padding: 3px 0;
-    display: flex; align-items: flex-start; gap: 6px;
-  }
-  .warning-item::before { content: '⚡'; font-size: 10px; margin-top: 2px; }
+/* BUTTONS */
+.btn-primary{
+  background:var(--primary);color:var(--primary-fg);border:none;
+  border-radius:var(--radius-sm);padding:10px 20px;
+  font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;
+  transition:background .15s;display:inline-flex;align-items:center;gap:7px;
+}
+.btn-primary:hover{background:var(--primary-hover);}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;}
+.btn-secondary{
+  background:var(--bg);color:var(--muted);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:9px 18px;
+  font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;
+  transition:all .15s;display:inline-flex;align-items:center;gap:6px;
+}
+.btn-secondary:hover{border-color:var(--border2);color:var(--text);}
+.btn-danger{
+  background:var(--risk-high-bg);color:var(--risk-high);border:1px solid hsl(0,72%,88%);
+  border-radius:var(--radius-sm);padding:5px 10px;
+  font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s;
+}
+.btn-danger:hover{background:hsl(0,72%,90%);}
+.actions{display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap;}
 
-  /* LOADING */
-  .loading-box {
-    text-align: center; padding: 48px 20px;
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  }
-  .spinner {
-    width: 36px; height: 36px; border: 3px solid var(--border);
-    border-top-color: var(--accent); border-radius: 50%;
-    animation: spin .7s linear infinite; margin: 0 auto 16px;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .loading-text { color: var(--muted2); font-size: 14px; }
-  .loading-sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+/* FAILURE MODE CARD */
+.mode-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;
+  box-shadow:var(--shadow);transition:border-color .2s;
+}
+.mode-card:hover{border-color:var(--border2);}
+.mode-card.editing{border-color:var(--primary);}
+.mode-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;}
+.mode-num{
+  width:24px;height:24px;border-radius:50%;background:var(--primary-light);
+  color:var(--primary);display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;
+}
+.mode-title{font-weight:600;font-size:14px;flex:1;line-height:1.4;}
+.mode-desc{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:8px;}
+.mode-desc-edit{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:4px;color:var(--text);font-size:13px;
+  padding:6px 8px;width:100%;font-family:inherit;outline:none;
+  resize:vertical;min-height:66px;line-height:1.6;
+}
+.mode-desc-edit:focus{border-color:var(--primary);}
+.mode-title-edit{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:4px;color:var(--text);font-size:14px;font-weight:600;
+  padding:4px 8px;width:100%;font-family:inherit;outline:none;margin-bottom:6px;
+}
+.mode-title-edit:focus{border-color:var(--primary);}
+.mode-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;}
+.mode-actions{display:flex;gap:6px;margin-top:10px;}
 
-  /* PRIORITY GRID */
-  .priority-grid {
-    display: grid; grid-template-columns: 1fr 1fr 1fr;
-    gap: 4px; margin-top: 10px;
-  }
-  .priority-cell {
-    padding: 6px 4px; text-align: center;
-    border: 1px solid var(--border); border-radius: 4px;
-    font-size: 11px; color: var(--muted); cursor: pointer; transition: all .15s;
-  }
-  .priority-cell:hover { border-color: var(--border2); color: var(--text); }
-  .priority-cell.selected-high { background: var(--red-dim); border-color: rgba(239,68,68,.4); color: var(--red); }
-  .priority-cell.selected-med { background: var(--orange-dim); border-color: rgba(249,115,22,.4); color: var(--orange); }
-  .priority-cell.selected-low { background: var(--green-dim); border-color: rgba(34,197,94,.4); color: var(--green); }
-  .priority-labels { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-top: 4px; }
-  .priority-label { text-align: center; font-size: 10px; color: var(--muted); }
+/* BADGES */
+.badge{
+  font-size:11px;font-weight:600;padding:2px 8px;
+  border-radius:20px;letter-spacing:.1px;
+}
+.badge-high{background:var(--risk-high-bg);color:var(--risk-high);}
+.badge-med{background:var(--risk-med-bg);color:var(--risk-med);}
+.badge-low{background:var(--risk-low-bg);color:var(--risk-low);}
+.badge-primary{background:var(--primary-light);color:var(--primary);}
 
-  /* SYNTHESIS */
-  .synth-block {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
-  }
-  .synth-label {
-    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
-    color: var(--muted); margin-bottom: 6px;
-  }
-  .synth-label.danger { color: var(--red); }
-  .synth-label.likely { color: var(--orange); }
-  .synth-label.hidden { color: var(--accent); }
-  .synth-label.action { color: var(--green); }
-  .synth-content { font-size: 14px; line-height: 1.6; color: var(--text); }
+/* ASSUMPTION BOX */
+.assumption-box{
+  background:var(--primary-lighter);border-left:2px solid var(--primary);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:8px 12px;margin-top:6px;font-size:12px;color:var(--muted);
+}
+.assumption-box strong{
+  color:var(--primary);display:block;font-size:10px;
+  margin-bottom:2px;text-transform:uppercase;letter-spacing:.4px;
+}
+.warning-item{
+  font-size:12px;color:var(--muted);padding:2px 0;
+  display:flex;align-items:flex-start;gap:5px;
+}
+.warning-item::before{content:'⚡';font-size:10px;margin-top:1px;flex-shrink:0;}
 
-  /* CHECKLIST */
-  .checklist-item {
-    display: flex; gap: 10px; align-items: flex-start;
-    padding: 10px 0; border-bottom: 1px solid var(--border);
-  }
-  .checklist-item:last-child { border-bottom: none; }
-  .check-box {
-    width: 18px; height: 18px; border: 2px solid var(--border2);
-    border-radius: 4px; flex-shrink: 0; margin-top: 1px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; transition: all .15s;
-  }
-  .check-box.checked { background: var(--green); border-color: var(--green); }
-  .check-box.checked::after { content: '✓'; font-size: 11px; color: #000; font-weight: 700; }
+/* LOADING */
+.loading-box{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:48px 20px;
+  text-align:center;box-shadow:var(--shadow);
+}
+.spinner{
+  width:36px;height:36px;border:3px solid var(--surface);
+  border-top-color:var(--primary);border-radius:50%;
+  animation:spin .7s linear infinite;margin:0 auto 16px;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{color:var(--text);font-size:15px;font-weight:600;margin-bottom:4px;}
+.loading-sub{color:var(--muted);font-size:13px;}
 
-  /* SECTION HEADER */
-  .section-head { margin-bottom: 20px; }
-  .section-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 4px; }
-  .section-sub { color: var(--muted2); font-size: 13px; }
+/* PRIORITY */
+.rate-group{display:flex;gap:6px;margin-top:6px;}
+.rate-btn{
+  flex:1;padding:7px 4px;border:1px solid var(--border);
+  border-radius:var(--radius-sm);font-size:12px;font-weight:500;
+  background:var(--bg);color:var(--muted);cursor:pointer;
+  text-align:center;transition:all .15s;font-family:inherit;
+}
+.rate-btn:hover{border-color:var(--border2);color:var(--text);}
+.rate-btn.sel-5,.rate-btn.sel-4{background:var(--risk-high-bg);border-color:hsl(0,72%,80%);color:var(--risk-high);}
+.rate-btn.sel-3{background:var(--risk-med-bg);border-color:hsl(34,85%,80%);color:var(--risk-med);}
+.rate-btn.sel-2,.rate-btn.sel-1{background:var(--risk-low-bg);border-color:hsl(142,55%,80%);color:var(--risk-low);}
+.score-pill{
+  display:inline-block;padding:4px 10px;border-radius:20px;
+  font-size:12px;font-weight:700;margin-top:8px;
+}
+.score-high{background:var(--risk-high-bg);color:var(--risk-high);}
+.score-med{background:var(--risk-med-bg);color:var(--risk-med);}
+.score-low{background:var(--risk-low-bg);color:var(--risk-low);}
 
-  /* SETTINGS */
-  .settings-panel {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 20px;
-  }
-  .model-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .model-opt {
-    border: 1px solid var(--border); border-radius: var(--radius-sm);
-    padding: 10px 12px; cursor: pointer; transition: all .15s;
-    background: var(--surface2);
-  }
-  .model-opt:hover { border-color: var(--border2); }
-  .model-opt.selected { border-color: var(--accent); background: var(--accent-glow); }
-  .model-name { font-size: 13px; font-weight: 600; }
-  .model-info { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .model-price { font-size: 10px; color: var(--green); margin-top: 2px; }
+/* ROUND ROBIN */
+.rr-card{
+  background:var(--bg2);border:2px solid var(--primary);
+  border-radius:var(--radius-lg);padding:28px;margin-bottom:16px;
+  text-align:center;box-shadow:var(--shadow-md);
+}
+.rr-quote{font-size:17px;font-weight:600;line-height:1.5;margin-bottom:8px;}
+.rr-meta{font-size:13px;color:var(--muted);}
+.rr-counter{
+  font-family:'Geist Mono',monospace;font-size:13px;
+  color:var(--primary);margin-bottom:12px;
+}
 
-  /* TOAST */
-  .toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-    background: var(--surface2); border: 1px solid var(--border2);
-    border-radius: var(--radius-sm); padding: 10px 16px;
-    font-size: 13px; color: var(--text); z-index: 1000;
-    opacity: 0; transition: opacity .25s; pointer-events: none;
-  }
-  .toast.show { opacity: 1; }
-  .toast.error { border-color: rgba(239,68,68,.4); background: var(--red-dim); color: var(--red); }
-  .toast.success { border-color: rgba(34,197,94,.4); background: var(--green-dim); color: var(--green); }
+/* SYNTH */
+.synth-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;
+  box-shadow:var(--shadow);
+}
+.synth-label{
+  font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:6px;
+}
+.synth-label.likely{color:var(--risk-med);}
+.synth-label.danger{color:var(--risk-high);}
+.synth-label.hidden{color:var(--primary);}
+.synth-label.action{color:var(--risk-low);}
+.synth-content{font-size:14px;line-height:1.6;color:var(--text);}
+.revision-item{
+  display:flex;gap:10px;padding:10px 0;
+  border-bottom:1px solid var(--border);
+}
+.revision-item:last-child{border-bottom:none;}
+.revision-num{
+  color:var(--risk-low);font-weight:700;font-size:14px;flex-shrink:0;
+}
+.check-item{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:10px 0;border-bottom:1px solid var(--border);
+}
+.check-item:last-child{border-bottom:none;}
+.check-box{
+  width:18px;height:18px;border:2px solid var(--border2);
+  border-radius:4px;flex-shrink:0;margin-top:1px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;background:var(--bg);
+}
+.check-box.checked{background:var(--risk-low);border-color:var(--risk-low);}
+.check-box.checked::after{content:'✓';font-size:10px;color:#fff;font-weight:700;}
 
-  /* ADD MODE */
-  .add-mode-form {
-    background: var(--surface2); border: 1px dashed var(--border2);
-    border-radius: var(--radius); padding: 16px; margin-top: 4px;
-    display: none;
-  }
-  .add-mode-form.open { display: block; }
+/* SETTINGS */
+.model-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.model-opt{
+  border:2px solid var(--border);border-radius:var(--radius-sm);
+  padding:12px;cursor:pointer;transition:all .15s;background:var(--bg2);
+}
+.model-opt:hover{border-color:var(--border2);}
+.model-opt.selected{border-color:var(--primary);background:var(--primary-lighter);}
+.model-name{font-size:13px;font-weight:600;}
+.model-info{font-size:11px;color:var(--muted);margin-top:2px;}
+.model-price{font-size:10px;color:var(--risk-low);margin-top:3px;font-weight:600;}
 
-  /* DIVIDER */
-  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+/* REPORT */
+.report-header{
+  background:linear-gradient(135deg,var(--primary) 0%,hsl(184,80%,28%) 100%);
+  color:#fff;border-radius:var(--radius-lg);padding:24px;margin-bottom:16px;
+}
+.report-kpi-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  margin-top:14px;
+}
+.kpi-box{
+  background:rgba(255,255,255,.15);border-radius:var(--radius-sm);
+  padding:10px;text-align:center;
+}
+.kpi-num{font-size:22px;font-weight:700;}
+.kpi-label{font-size:10px;opacity:.8;margin-top:1px;}
 
-  /* MATRIX */
-  .matrix-label {
-    font-size: 12px; font-weight: 600; color: var(--muted2);
-    text-align: center; margin-bottom: 4px;
-  }
-  .sev-prob-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
-  .sev-btn, .prob-btn {
-    flex: 1; padding: 6px 4px; border-radius: 4px; font-size: 12px; font-weight: 500;
-    border: 1px solid var(--border); background: var(--surface2); color: var(--muted);
-    cursor: pointer; text-align: center; transition: all .15s;
-  }
-  .sev-btn:hover, .prob-btn:hover { border-color: var(--border2); color: var(--text); }
-  .sev-btn.sel-alta, .prob-btn.sel-alta { background: var(--red-dim); border-color: rgba(239,68,68,.4); color: var(--red); }
-  .sev-btn.sel-media, .prob-btn.sel-media { background: var(--orange-dim); border-color: rgba(249,115,22,.4); color: var(--orange); }
-  .sev-btn.sel-baja, .prob-btn.sel-baja { background: var(--green-dim); border-color: rgba(34,197,94,.4); color: var(--green); }
+/* HISTORY */
+.history-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;
+  cursor:pointer;transition:all .15s;box-shadow:var(--shadow);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.history-card:hover{border-color:var(--border2);box-shadow:var(--shadow-md);}
+.history-title{font-weight:600;font-size:14px;margin-bottom:2px;}
+.history-meta{font-size:12px;color:var(--muted);}
 
-  /* REPORT */
-  .report-summary {
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-    border: 1px solid rgba(99,102,241,.3); border-radius: var(--radius);
-    padding: 20px; margin-bottom: 20px;
-  }
-  .report-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
-  .report-meta { font-size: 12px; color: var(--muted2); margin-bottom: 16px; }
-  .key-insight {
-    background: rgba(99,102,241,.1); border-left: 3px solid var(--accent);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    padding: 10px 14px; font-size: 13px; line-height: 1.6;
-    margin-bottom: 10px;
-  }
+/* ADD FORM */
+.add-form{
+  background:var(--surface);border:1px dashed var(--border2);
+  border-radius:var(--radius);padding:16px;margin-top:4px;display:none;
+}
+.add-form.open{display:block;}
 
-  /* PDF BUTTON */
-  .pdf-btn {
-    background: transparent; color: var(--muted2); border: 1px solid var(--border);
-    border-radius: var(--radius-sm); padding: 8px 14px;
-    font-size: 13px; cursor: pointer; transition: all .15s;
-    display: inline-flex; align-items: center; gap: 6px;
-  }
-  .pdf-btn:hover { border-color: var(--border2); color: var(--text); }
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:20px 0;}
+.section-title{font-size:18px;font-weight:700;letter-spacing:-.3px;margin-bottom:4px;}
+.section-sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
 
-  /* EMPTY STATE */
-  .empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+/* TOAST */
+.toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:var(--text);color:var(--bg);
+  border-radius:var(--radius-sm);padding:10px 18px;
+  font-size:13px;font-weight:500;z-index:9999;
+  opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;
+  box-shadow:var(--shadow-md);
+}
+.toast.show{opacity:1;}
+.toast.error{background:var(--risk-high);color:#fff;}
+.toast.success{background:var(--risk-low);color:#fff;}
 
-  @media (max-width: 500px) {
-    .model-grid { grid-template-columns: 1fr; }
-    .sev-prob-row { flex-wrap: wrap; }
-    .actions { flex-wrap: wrap; }
-  }
+/* EMPTY */
+.empty{
+  text-align:center;padding:48px 20px;color:var(--muted);
+  font-size:14px;line-height:1.8;
+}
+.empty-icon{font-size:32px;margin-bottom:12px;}
+
+@media(max-width:500px){
+  .model-grid{grid-template-columns:1fr;}
+  .report-kpi-grid{grid-template-columns:1fr 1fr;}
+  .hero{padding:24px 18px;}
+}
 </style>
 </head>
 <body>
 <div class="app">
 
-  <!-- NAV -->
-  <nav class="nav">
-    <div class="nav-logo">Premortem<span>AI</span></div>
-    <div class="nav-actions">
-      <button class="btn-icon" onclick="goTo('history')">📋 Historial</button>
-      <button class="btn-icon" onclick="goTo('settings')">⚙ Config</button>
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo" onclick="goTo('home')">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L2 19h20L12 2z"/>
+        <line x1="12" y1="9" x2="12" y2="14"/>
+        <circle cx="12" cy="17" r=".5" fill="white"/>
+      </svg>
     </div>
-  </nav>
-
-  <!-- STEPS -->
-  <div class="steps" id="stepsBar">
-    <div class="step" data-step="brief"><div class="step-num">1</div> Brief</div>
-    <div class="step" data-step="generating"><div class="step-num">2</div> Generando</div>
-    <div class="step" data-step="review"><div class="step-num">3</div> Revisar</div>
-    <div class="step" data-step="prioritize"><div class="step-num">4</div> Priorizar</div>
-    <div class="step" data-step="synthesize"><div class="step-num">5</div> Síntesis</div>
-    <div class="step" data-step="report"><div class="step-num">6</div> Informe</div>
+    PremortemAI
   </div>
-
-  <!-- SCREEN: SETTINGS -->
-  <div class="screen" id="screen-settings">
-    <div class="section-head">
-      <div class="section-title">Configuración</div>
-      <div class="section-sub">API key y modelo. La key se guarda solo en esta sesión del browser.</div>
-    </div>
-    <div class="settings-panel">
-      <div class="field">
-        <label class="label">OpenRouter API Key</label>
-        <div class="input-row">
-          <input type="password" class="input" id="apiKeyInput" placeholder="sk-or-v1-..."/>
-          <button class="btn-secondary" onclick="testKey()">Verificar</button>
-        </div>
-        <div class="input-hint">
-          Generá tu key gratis en <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--accent)">openrouter.ai/keys</a>
-          — pegala arriba y hacé clic en Verificar.
-        </div>
-      </div>
-
-      <div class="field" style="margin-top:20px">
-        <label class="label">Modelo</label>
-        <div class="model-grid" id="modelGrid"></div>
-      </div>
-
-      <div class="actions">
-        <button class="btn-primary" onclick="saveSettings()">Guardar y continuar</button>
-      </div>
-    </div>
+  <div class="nav-actions">
+    <button class="btn-ghost" onclick="goTo('home')">Historial</button>
+    <button class="btn-ghost" onclick="goTo('settings')">⚙ Config</button>
   </div>
+</nav>
 
-  <!-- SCREEN: HOME / HISTORY -->
-  <div class="screen active" id="screen-history">
-    <div class="section-head">
-      <div class="section-title">PremortemAI</div>
-      <div class="section-sub">Analizá un plan antes de ejecutarlo. Asumís que fracasó y encontrás por qué.</div>
-    </div>
-    <div style="margin-bottom:20px">
-      <button class="btn-primary" onclick="startNew()" style="font-size:15px; padding:12px 24px">
-        + Nuevo premortem
-      </button>
-    </div>
-    <div id="historyList"><div class="empty">No hay premortems guardados aún.</div></div>
-  </div>
-
-  <!-- SCREEN: BRIEF -->
-  <div class="screen" id="screen-brief">
-    <div class="section-head">
-      <div class="section-title">Describí el plan</div>
-      <div class="section-sub">Cuanto más concreto, más específicos los modos de fallo que genera la IA.</div>
-    </div>
-    <div class="card">
-      <div class="field">
-        <label class="label">Nombre del plan</label>
-        <input type="text" class="input" id="planTitle" placeholder="Ej: Lanzamiento VoltX Drive Venezuela"/>
-      </div>
-      <div class="field">
-        <label class="label">Tipo</label>
-        <select class="select" id="planType">
-          <option value="inversion">Inversión o financiamiento</option>
-          <option value="lanzamiento">Lanzamiento de producto / servicio</option>
-          <option value="estrategia">Decisión estratégica</option>
-          <option value="contratacion">Contratación o sociedad</option>
-          <option value="litigio">Estrategia legal o litigio</option>
-          <option value="otro">Otro</option>
-        </select>
-      </div>
-      <div class="field">
-        <label class="label">Descripción del plan</label>
-        <textarea class="textarea" id="planDesc" rows="5"
-          placeholder="Describí: qué es, quiénes están involucrados, el objetivo, los plazos, los recursos, y los supuestos principales. Cuanto más detalle, mejor el análisis."></textarea>
-      </div>
-      <div class="field">
-        <label class="label">¿Cómo se ve el éxito? (opcional)</label>
-        <input type="text" class="input" id="planSuccess" placeholder="Ej: TIR > 25% en 5 años, 500 contratos firmados"/>
-      </div>
-      <div class="actions">
-        <button class="btn-primary" onclick="runPremortem()" id="btnGenerate">
-          ⚡ Generar modos de fallo con IA
-        </button>
-        <span id="modelBadge" class="badge badge-purple" style="margin-left:4px"></span>
-      </div>
-    </div>
-  </div>
-
-  <!-- SCREEN: GENERATING -->
-  <div class="screen" id="screen-generating">
-    <div class="loading-box">
-      <div class="spinner"></div>
-      <div class="loading-text" id="loadingText">Analizando el plan...</div>
-      <div class="loading-sub" id="loadingSub">La IA está generando modos de fallo específicos para tu plan</div>
-    </div>
-  </div>
-
-  <!-- SCREEN: REVIEW -->
-  <div class="screen" id="screen-review">
-    <div class="section-head">
-      <div class="section-title">Modos de fallo</div>
-      <div class="section-sub">Revisá y editá lo que generó la IA. Podés modificar, eliminar y agregar.</div>
-    </div>
-    <div id="modesList"></div>
-    <button class="btn-ghost" onclick="toggleAddForm()" style="width:100%; padding:12px; border:1px dashed var(--border2); border-radius:var(--radius); margin-bottom:12px">
-      + Agregar modo de fallo propio
-    </button>
-    <div class="add-mode-form" id="addModeForm">
-      <div class="field">
-        <label class="label">Título</label>
-        <input type="text" class="input" id="newModeTitle" placeholder="Modo de fallo que identificaste"/>
-      </div>
-      <div class="field">
-        <label class="label">Descripción</label>
-        <textarea class="textarea" id="newModeDesc" rows="3" placeholder="Cómo se desarrolla este fallo..."></textarea>
-      </div>
-      <div class="actions">
-        <button class="btn-primary" onclick="addManualMode()">Agregar</button>
-        <button class="btn-secondary" onclick="toggleAddForm()">Cancelar</button>
-      </div>
-    </div>
-    <div class="actions">
-      <button class="btn-secondary" onclick="goTo('brief')">← Editar plan</button>
-      <button class="btn-primary" onclick="goTo('prioritize')" style="margin-left:auto">
-        Priorizar →
-      </button>
-    </div>
-  </div>
-
-  <!-- SCREEN: PRIORITIZE -->
-  <div class="screen" id="screen-prioritize">
-    <div class="section-head">
-      <div class="section-title">Priorización</div>
-      <div class="section-sub">Para cada modo de fallo, estimá severidad y probabilidad.</div>
-    </div>
-    <div id="prioritizeList"></div>
-    <div class="actions">
-      <button class="btn-secondary" onclick="goTo('review')">← Volver</button>
-      <button class="btn-primary" onclick="goSynthesize()" style="margin-left:auto">
-        Generar síntesis →
-      </button>
-    </div>
-  </div>
-
-  <!-- SCREEN: SYNTHESIZE -->
-  <div class="screen" id="screen-synthesize">
-    <div class="section-head">
-      <div class="section-title">Síntesis</div>
-      <div class="section-sub">Los hallazgos más importantes y el plan revisado.</div>
-    </div>
-    <div id="synthesisContent">
-      <div class="loading-box">
-        <div class="spinner"></div>
-        <div class="loading-text">Sintetizando resultados...</div>
-        <div class="loading-sub">La IA está identificando el fallo más probable, el supuesto oculto y las revisiones al plan</div>
-      </div>
-    </div>
-    <div class="actions" id="synthesisActions" style="display:none">
-      <button class="btn-secondary" onclick="goTo('prioritize')">← Volver</button>
-      <button class="btn-primary" onclick="goTo('report')" style="margin-left:auto">
-        Ver informe final →
-      </button>
-    </div>
-  </div>
-
-  <!-- SCREEN: REPORT -->
-  <div class="screen" id="screen-report">
-    <div id="reportContent"></div>
-    <div class="actions">
-      <button class="btn-secondary" onclick="goTo('synthesize')">← Síntesis</button>
-      <button class="pdf-btn" onclick="exportPDF()">⬇ Exportar PDF</button>
-      <button class="btn-primary" onclick="saveToHistory(); goTo('history')" style="margin-left:auto">
-        Guardar y volver al inicio
-      </button>
-    </div>
-  </div>
-
+<!-- PROGRESS -->
+<div class="progress-bar" id="progressBar" style="display:none">
+  <div class="progress-step" data-step="brief">Brief</div>
+  <div class="progress-step" data-step="generating">Generando</div>
+  <div class="progress-step" data-step="review">Revisar</div>
+  <div class="progress-step" data-step="roundrobin">Round-robin</div>
+  <div class="progress-step" data-step="prioritize">Priorizar</div>
+  <div class="progress-step" data-step="synthesize">Síntesis</div>
+  <div class="progress-step" data-step="report">Informe</div>
 </div>
 
-<!-- TOAST -->
+<!-- ══════════════════════════════════════
+     HOME
+══════════════════════════════════════ -->
+<div class="screen active" id="screen-home">
+  <div class="hero">
+    <div class="hero-badge">Método Gary Klein · HBR 2007</div>
+    <h1 class="hero-title">Analizá el plan antes de ejecutarlo</h1>
+    <p class="hero-sub">Imaginá que ya fracasó. Encontrá por qué, antes de que ocurra.</p>
+    <div class="hero-steps">
+      <div class="hero-step"><div class="hero-step-num">1</div> Describí el plan</div>
+      <div class="hero-step"><div class="hero-step-num">2</div> IA genera los fallos</div>
+      <div class="hero-step"><div class="hero-step-num">3</div> Priorizás y mitigás</div>
+      <div class="hero-step"><div class="hero-step-num">4</div> Informe + PDF</div>
+    </div>
+    <button class="btn-primary" onclick="startNew()" style="font-size:15px;padding:13px 28px;">
+      + Nuevo premortem
+    </button>
+  </div>
+  <div id="historyList"></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SETTINGS
+══════════════════════════════════════ -->
+<div class="screen" id="screen-settings">
+  <div class="section-title">Configuración</div>
+  <div class="section-sub">La API key se guarda solo en esta sesión del browser, nunca en el servidor.</div>
+  <div class="card">
+    <div class="field">
+      <label class="label">OpenRouter API Key</label>
+      <div class="input-row">
+        <input type="password" class="input" id="apiKeyInput" placeholder="sk-or-v1-..."/>
+        <button class="btn-secondary" onclick="testKey()">Verificar</button>
+      </div>
+      <div class="input-hint">
+        Generá tu key gratis en <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--primary)">openrouter.ai/keys</a>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label">Modelo de IA</label>
+      <div class="model-grid" id="modelGrid"></div>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" onclick="saveSettings()">Guardar</button>
+      <button class="btn-secondary" onclick="goTo('home')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     BRIEF
+══════════════════════════════════════ -->
+<div class="screen" id="screen-brief">
+  <div class="section-title">Describí el plan</div>
+  <div class="section-sub">La IA genera modos de fallo específicos a partir del contexto que des.</div>
+  <div class="card">
+    <div class="field">
+      <label class="label">Nombre del plan</label>
+      <input class="input" type="text" id="planTitle" placeholder="Ej: Lanzamiento VoltX Drive Venezuela"/>
+    </div>
+    <div class="field">
+      <label class="label">Tipo</label>
+      <select class="select" id="planType">
+        <option value="inversion">Inversión o financiamiento</option>
+        <option value="lanzamiento">Lanzamiento de producto / servicio</option>
+        <option value="desarrollo">Feature o sprint de desarrollo</option>
+        <option value="estrategia">Decisión estratégica</option>
+        <option value="contratacion">Contratación o sociedad</option>
+        <option value="litigio">Estrategia legal o litigio</option>
+        <option value="otro">Otro plan</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="label">Describí el plan</label>
+      <textarea class="textarea" id="planDesc" rows="5"
+        placeholder="Detallá qué se busca lograr, quiénes están involucrados, el plazo, los recursos y los supuestos clave. Cuanto más concreto, más útil el análisis."></textarea>
+    </div>
+    <div class="field">
+      <label class="label">¿Cómo luce el éxito? (opcional)</label>
+      <input class="input" type="text" id="planSuccess" placeholder="Ej: TIR > 25% en 5 años, 500 contratos firmados"/>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" onclick="runPremortem()" id="btnGenerate">
+        ⚡ Generar modos de fallo
+      </button>
+      <span id="modelBadge" class="badge badge-primary" style="font-size:12px"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     GENERATING
+══════════════════════════════════════ -->
+<div class="screen" id="screen-generating">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loadingText">Analizando el plan...</div>
+    <div class="loading-sub">La IA está generando los modos de fallo específicos para este plan</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     REVIEW
+══════════════════════════════════════ -->
+<div class="screen" id="screen-review">
+  <div class="section-title">Modos de fallo identificados</div>
+  <div class="section-sub">Revisá, editá y agregá los tuyos antes de continuar.</div>
+  <div id="modesList"></div>
+  <button class="btn-ghost" onclick="toggleAdd()" style="width:100%;padding:11px;border-style:dashed;margin-bottom:14px;">
+    + Agregar modo de fallo propio
+  </button>
+  <div class="add-form" id="addForm">
+    <div class="field">
+      <label class="label">Título</label>
+      <input class="input" type="text" id="newTitle" placeholder="Nombre del modo de fallo"/>
+    </div>
+    <div class="field">
+      <label class="label">Descripción</label>
+      <textarea class="textarea" id="newDesc" rows="3" placeholder="Cómo se desarrolla..."></textarea>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" onclick="addMode()">Agregar</button>
+      <button class="btn-secondary" onclick="toggleAdd()">Cancelar</button>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn-secondary" onclick="goTo('brief')">← Editar plan</button>
+    <button class="btn-primary" onclick="goTo('roundrobin')" style="margin-left:auto">
+      Round-robin →
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     ROUND-ROBIN
+══════════════════════════════════════ -->
+<div class="screen" id="screen-roundrobin">
+  <div class="section-title">Round-robin grupal</div>
+  <div class="section-sub">Presentá cada modo de fallo al equipo, uno por uno.</div>
+  <div class="rr-card" id="rrCard">
+    <div class="rr-counter" id="rrCounter"></div>
+    <div class="rr-quote" id="rrTitle"></div>
+    <div class="rr-meta" id="rrDesc"></div>
+  </div>
+  <div class="actions" style="justify-content:center">
+    <button class="btn-secondary" onclick="rrPrev()">← Anterior</button>
+    <button class="btn-primary" onclick="rrNext()" id="rrNextBtn">Siguiente →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PRIORITIZE
+══════════════════════════════════════ -->
+<div class="screen" id="screen-prioritize">
+  <div class="section-title">Priorización de riesgos</div>
+  <div class="section-sub">Para cada modo, ajustá impacto (1-5) y probabilidad (1-5). Score = I × P.</div>
+  <div id="prioritizeList"></div>
+  <div class="actions">
+    <button class="btn-secondary" onclick="goTo('roundrobin')">← Volver</button>
+    <button class="btn-primary" onclick="goSynthesize()" style="margin-left:auto">
+      Generar síntesis →
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SYNTHESIZE
+══════════════════════════════════════ -->
+<div class="screen" id="screen-synthesize">
+  <div class="section-title">Síntesis</div>
+  <div class="section-sub">Los hallazgos más importantes y el plan revisado.</div>
+  <div id="synthesisContent">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div class="loading-text">Sintetizando...</div>
+      <div class="loading-sub">Identificando el fallo más probable, el supuesto oculto y las revisiones al plan</div>
+    </div>
+  </div>
+  <div class="actions" id="synthActions" style="display:none">
+    <button class="btn-secondary" onclick="goTo('prioritize')">← Volver</button>
+    <button class="btn-primary" onclick="goTo('report')" style="margin-left:auto">
+      Ver informe →
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     REPORT
+══════════════════════════════════════ -->
+<div class="screen" id="screen-report">
+  <div id="reportContent"></div>
+  <div class="actions">
+    <button class="btn-secondary" onclick="goTo('synthesize')">← Síntesis</button>
+    <button class="btn-ghost" onclick="exportPDF()">⬇ PDF</button>
+    <button class="btn-primary" onclick="save(); goTo('home')" style="margin-left:auto">
+      Guardar y volver
+    </button>
+  </div>
+</div>
+
+</div><!-- /app -->
 <div class="toast" id="toast"></div>
 
 <script>
-// ============================================================
-// STATE
-// ============================================================
+// ══════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════
 const MODELS = [
-  {
-    id: 'google/gemini-2.5-flash-preview',
-    name: 'Gemini 2.5 Flash',
-    info: 'Google · Razonamiento rápido',
-    price: '~$0.15/1M tokens',
-    default: true
-  },
-  {
-    id: 'anthropic/claude-sonnet-4-5',
-    name: 'Claude Sonnet 4.5',
-    info: 'Anthropic · Alta profundidad',
-    price: '~$3/1M tokens'
-  },
-  {
-    id: 'anthropic/claude-haiku-4-5-20251001',
-    name: 'Claude Haiku 4.5',
-    info: 'Anthropic · Muy rápido',
-    price: '~$0.25/1M tokens'
-  },
-  {
-    id: 'openai/gpt-4o-mini',
-    name: 'GPT-4o Mini',
-    info: 'OpenAI · Equilibrado',
-    price: '~$0.15/1M tokens'
-  }
+  { id:'google/gemini-2.5-flash-preview', name:'Gemini 2.5 Flash', info:'Google · Razonamiento rápido', price:'Recomendado · muy económico', default:true },
+  { id:'anthropic/claude-sonnet-4-5',     name:'Claude Sonnet 4.5', info:'Anthropic · Alta profundidad', price:'Máxima calidad' },
+  { id:'anthropic/claude-haiku-4-5-20251001', name:'Claude Haiku 4.5', info:'Anthropic · Muy rápido', price:'Económico' },
+  { id:'openai/gpt-4o-mini',              name:'GPT-4o Mini', info:'OpenAI · Equilibrado', price:'Económico' }
 ];
 
-let state = {
-  apiKey: sessionStorage.getItem('pm_key') || '',
+let S = {
+  key:   sessionStorage.getItem('pm_key') || '',
   model: sessionStorage.getItem('pm_model') || 'google/gemini-2.5-flash-preview',
-  plan: { title: '', type: '', desc: '', success: '' },
+  plan:  {},
   modes: [],
-  synthesis: null,
-  history: JSON.parse(localStorage.getItem('pm_history') || '[]'),
-  currentScreen: 'history'
+  synth: null,
+  rrIdx: 0,
+  hist:  JSON.parse(localStorage.getItem('pm_hist') || '[]')
 };
 
-// ============================================================
+// ══════════════════════════════════════════════
 // NAVIGATION
-// ============================================================
+// ══════════════════════════════════════════════
+const FLOW = ['brief','generating','review','roundrobin','prioritize','synthesize','report'];
+
 function goTo(screen) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + screen).classList.add('active');
-  state.currentScreen = screen;
-  updateSteps(screen);
-  if (screen === 'history') renderHistory();
-  if (screen === 'settings') renderSettings();
+  const pb = document.getElementById('progressBar');
+  pb.style.display = FLOW.includes(screen) ? 'flex' : 'none';
+  if (FLOW.includes(screen)) {
+    const idx = FLOW.indexOf(screen);
+    document.querySelectorAll('.progress-step').forEach((el, i) => {
+      el.classList.remove('active','done');
+      if (i === idx) el.classList.add('active');
+      else if (i < idx) el.classList.add('done');
+    });
+  }
+  if (screen === 'home')      renderHistory();
+  if (screen === 'settings')  renderSettings();
+  if (screen === 'review')    renderModes();
+  if (screen === 'roundrobin') renderRR();
   if (screen === 'prioritize') renderPrioritize();
-  if (screen === 'report') renderReport();
-  window.scrollTo(0, 0);
+  if (screen === 'report')    renderReport();
+  window.scrollTo(0,0);
 }
 
-function updateSteps(screen) {
-  const order = ['brief', 'generating', 'review', 'prioritize', 'synthesize', 'report'];
-  const idx = order.indexOf(screen);
-  document.querySelectorAll('.step').forEach(el => {
-    const s = el.dataset.step;
-    const i = order.indexOf(s);
-    el.classList.remove('active', 'done');
-    if (i === idx) el.classList.add('active');
-    else if (i < idx) {
-      el.classList.add('done');
-      el.querySelector('.step-num').textContent = '✓';
-    } else {
-      el.querySelector('.step-num').textContent = String(i + 1);
-    }
-  });
-  const stepsBar = document.getElementById('stepsBar');
-  const workScreens = ['brief','generating','review','prioritize','synthesize','report'];
-  stepsBar.style.display = workScreens.includes(screen) ? 'flex' : 'none';
-}
-
-// ============================================================
+// ══════════════════════════════════════════════
 // SETTINGS
-// ============================================================
+// ══════════════════════════════════════════════
 function renderSettings() {
-  document.getElementById('apiKeyInput').value = state.apiKey;
-  const grid = document.getElementById('modelGrid');
-  grid.innerHTML = MODELS.map(m => `
-    <div class="model-opt ${state.model === m.id ? 'selected' : ''}" onclick="selectModel('${m.id}')">
+  document.getElementById('apiKeyInput').value = S.key;
+  document.getElementById('modelGrid').innerHTML = MODELS.map(m => `
+    <div class="model-opt ${S.model===m.id?'selected':''}" onclick="pickModel('${m.id}')">
       <div class="model-name">${m.name}</div>
       <div class="model-info">${m.info}</div>
       <div class="model-price">${m.price}</div>
-    </div>
-  `).join('');
+    </div>`).join('');
 }
-
-function selectModel(id) {
-  state.model = id;
-  renderSettings();
-}
-
+function pickModel(id) { S.model = id; renderSettings(); }
 function saveSettings() {
-  const key = document.getElementById('apiKeyInput').value.trim();
-  if (!key) { showToast('Pegá tu API key primero', 'error'); return; }
-  state.apiKey = key;
-  sessionStorage.setItem('pm_key', key);
-  sessionStorage.setItem('pm_model', state.model);
-  showToast('Configuración guardada', 'success');
-  setTimeout(() => goTo(state.modes.length ? 'review' : 'brief'), 600);
+  const k = document.getElementById('apiKeyInput').value.trim();
+  if (!k) { toast('Pegá tu API key primero', 'error'); return; }
+  S.key = k;
+  sessionStorage.setItem('pm_key', k);
+  sessionStorage.setItem('pm_model', S.model);
+  toast('Configuración guardada', 'success');
+  setTimeout(() => goTo('home'), 500);
 }
-
 async function testKey() {
-  const key = document.getElementById('apiKeyInput').value.trim();
-  if (!key) { showToast('Pegá la key primero', 'error'); return; }
-  showToast('Verificando...');
+  const k = document.getElementById('apiKeyInput').value.trim();
+  if (!k) { toast('Pegá la key primero', 'error'); return; }
+  toast('Verificando...');
   try {
-    const r = await fetch('https://openrouter.ai/api/v1/models', {
-      headers: { 'Authorization': `Bearer ${key}` }
-    });
-    if (r.ok) showToast('Key válida ✓', 'success');
-    else showToast('Key inválida o sin saldo', 'error');
-  } catch(e) {
-    showToast('Error de conexión', 'error');
-  }
+    const r = await fetch('https://openrouter.ai/api/v1/models',
+      { headers: { 'Authorization': `Bearer ${k}` } });
+    r.ok ? toast('Key válida ✓', 'success') : toast('Key inválida o sin saldo', 'error');
+  } catch { toast('Error de red', 'error'); }
 }
 
-// ============================================================
+// ══════════════════════════════════════════════
 // START
-// ============================================================
+// ══════════════════════════════════════════════
 function startNew() {
-  if (!state.apiKey) { goTo('settings'); return; }
-  state.plan = { title: '', type: 'inversion', desc: '', success: '' };
-  state.modes = [];
-  state.synthesis = null;
+  if (!S.key) { goTo('settings'); return; }
+  S.plan = {}; S.modes = []; S.synth = null; S.rrIdx = 0;
   goTo('brief');
-  updateModelBadge();
+  const m = MODELS.find(x => x.id === S.model);
+  document.getElementById('modelBadge').textContent = m?.name || '';
 }
 
-function updateModelBadge() {
-  const m = MODELS.find(x => x.id === state.model);
-  const el = document.getElementById('modelBadge');
-  if (el && m) el.textContent = m.name;
-}
-
-// ============================================================
-// GENERATE WITH AI
-// ============================================================
+// ══════════════════════════════════════════════
+// AI GENERATION
+// ══════════════════════════════════════════════
 async function runPremortem() {
   const title = document.getElementById('planTitle').value.trim();
-  const desc = document.getElementById('planDesc').value.trim();
-  const type = document.getElementById('planType').value;
-  const success = document.getElementById('planSuccess').value.trim();
-
-  if (!title) { showToast('Escribí el nombre del plan', 'error'); return; }
-  if (desc.length < 30) { showToast('Describí el plan con más detalle', 'error'); return; }
-  if (!state.apiKey) { goTo('settings'); return; }
-
-  state.plan = { title, type, desc, success };
+  const desc  = document.getElementById('planDesc').value.trim();
+  if (!title) { toast('Escribí el nombre del plan', 'error'); return; }
+  if (desc.length < 30) { toast('Describí el plan con más detalle', 'error'); return; }
+  if (!S.key) { goTo('settings'); return; }
+  S.plan = {
+    title,
+    type: document.getElementById('planType').value,
+    desc,
+    success: document.getElementById('planSuccess').value.trim()
+  };
   goTo('generating');
-
-  const texts = [
-    'Analizando el plan...',
-    'Identificando supuestos clave...',
-    'Generando escenarios de fallo...',
-    'Evaluando riesgos específicos...'
-  ];
+  const msgs = ['Analizando el plan...','Identificando supuestos...','Generando escenarios de fallo...','Evaluando riesgos...'];
   let ti = 0;
-  const interval = setInterval(() => {
-    ti = (ti + 1) % texts.length;
+  const iv = setInterval(() => {
+    ti = (ti+1)%msgs.length;
     const el = document.getElementById('loadingText');
-    if (el) el.textContent = texts[ti];
-  }, 2000);
-
+    if (el) el.textContent = msgs[ti];
+  }, 1800);
   try {
-    const prompt = buildPrompt(state.plan);
-    const modes = await callOpenRouter(prompt);
-    clearInterval(interval);
-    state.modes = modes;
-    renderModes();
+    S.modes = await aiGenerateModes(S.plan);
+    clearInterval(iv);
     goTo('review');
   } catch(e) {
-    clearInterval(interval);
+    clearInterval(iv);
     goTo('brief');
-    showToast('Error al generar: ' + e.message.substring(0, 80), 'error');
+    toast('Error: ' + String(e.message).substring(0,70), 'error');
   }
 }
 
-function buildPrompt(plan) {
-  const typeLabel = {
-    inversion: 'inversión o financiamiento',
-    lanzamiento: 'lanzamiento de producto/servicio',
-    estrategia: 'decisión estratégica',
-    contratacion: 'contratación o sociedad',
-    litigio: 'estrategia legal o litigio',
-    otro: 'plan'
-  }[plan.type] || 'plan';
-
-  return {
-    system: `Sos un experto en análisis premortem siguiendo la metodología de Gary Klein (HBR 2007).
-Tu tarea: dado un plan, generar modos de fallo específicos y accionables.
-
-REGLAS CRÍTICAS:
-1. Cada modo debe ser ESPECÍFICO a este plan — no consejos genéricos que apliquen a cualquier cosa.
-2. Basate en detalles reales que el usuario proporcionó.
-3. Solo incluí amenazas genuinas y materiales, no inconvenientes menores.
-4. Generá entre 5 y 9 modos de fallo según la complejidad del plan.
-5. Respondé SOLO con un array JSON válido, sin texto adicional, sin markdown, sin \`\`\`.
-
-Formato de cada elemento:
-{
-  "title": "Título corto y específico del modo de fallo",
-  "description": "Narrativa de 2-3 oraciones de cómo se desarrolla este fallo. Usá detalles del plan. Hacélo concreto.",
-  "assumption": "El supuesto subyacente que hace posible este fallo en una oración.",
-  "warnings": ["Señal de advertencia temprana observable 1", "Señal de advertencia temprana observable 2"],
-  "severity": "alta|media|baja",
-  "probability": "alta|media|baja"
-}`,
-    user: `Plan a analizar (tipo: ${typeLabel}):
-
-NOMBRE: ${plan.title}
-
-DESCRIPCIÓN: ${plan.desc}
-
-${plan.success ? `CRITERIO DE ÉXITO: ${plan.success}` : ''}
-
-Generá los modos de fallo como array JSON.`
+async function aiGenerateModes(plan) {
+  const typeMap = {
+    inversion:'inversión o financiamiento', lanzamiento:'lanzamiento de producto/servicio',
+    desarrollo:'feature o sprint', estrategia:'decisión estratégica',
+    contratacion:'contratación o sociedad', litigio:'estrategia legal', otro:'plan'
   };
-}
+  const res = await orFetch([{
+    role:'system',
+    content:`Sos un experto en análisis premortem según Gary Klein (HBR 2007).
+Dado un plan, generá 5-9 modos de fallo ESPECÍFICOS y concretos. No des consejos genéricos.
+Cada modo debe basarse en detalles reales del plan proporcionado.
+Respondé ÚNICAMENTE con un array JSON válido, sin markdown, sin texto extra.
+Formato por elemento:
+{"title":"Título corto","description":"Narrativa 2-3 oraciones de cómo se desarrolla. Específica al plan.","assumption":"El supuesto subyacente que habilita este fallo en 1 oración.","warnings":["Señal observable 1","Señal observable 2"],"severity":"alta|media|baja","probability":"alta|media|baja"}`
+  },{
+    role:'user',
+    content:`PLAN (${typeMap[plan.type]||'plan'}):
+Nombre: ${plan.title}
+Descripción: ${plan.desc}${plan.success?'\nÉxito: '+plan.success:''}
+Generá los modos de fallo como array JSON.`
+  }], 3000);
 
-async function callOpenRouter(prompt) {
-  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${state.apiKey}`,
-      'Content-Type': 'application/json',
-      'HTTP-Referer': 'https://github.com/adrianlerer/premortem-ai',
-      'X-Title': 'PremortemAI'
-    },
-    body: JSON.stringify({
-      model: state.model,
-      messages: [
-        { role: 'system', content: prompt.system },
-        { role: 'user', content: prompt.user }
-      ],
-      temperature: 0.65,
-      max_tokens: 3000
-    })
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error?.message || `HTTP ${res.status}`);
-  }
-
-  const data = await res.json();
-  const content = data.choices?.[0]?.message?.content || '';
-
-  // Extract JSON array from response
-  const match = content.match(/\[[\s\S]*\]/);
+  const match = res.match(/\[[\s\S]*\]/);
   if (!match) throw new Error('La IA no devolvió JSON válido. Intentá de nuevo.');
-
-  const modes = JSON.parse(match[0]);
-  if (!Array.isArray(modes) || !modes.length) throw new Error('Array de modos vacío');
-
-  return modes.map((m, i) => ({
-    id: Date.now() + i,
-    title: m.title || 'Modo de fallo',
-    description: m.description || '',
-    assumption: m.assumption || '',
-    warnings: m.warnings || [],
-    severity: m.severity || 'media',
-    probability: m.probability || 'media',
-    mitigation: '',
-    editing: false
+  return JSON.parse(match[0]).map((m,i) => ({
+    id: Date.now()+i, title:m.title||'Modo de fallo', description:m.description||'',
+    assumption:m.assumption||'', warnings:m.warnings||[],
+    severity:m.severity||'media', probability:m.probability||'media',
+    impact:3, prob:3, editing:false
   }));
 }
 
-// ============================================================
-// REVIEW MODES
-// ============================================================
-function renderModes() {
-  const list = document.getElementById('modesList');
-  list.innerHTML = state.modes.map((m, i) => renderModeCard(m, i)).join('');
+async function orFetch(messages, maxTokens=2000) {
+  const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method:'POST',
+    headers:{
+      'Authorization':`Bearer ${S.key}`,
+      'Content-Type':'application/json',
+      'HTTP-Referer':'https://adrianlerer.github.io/premortemai-app',
+      'X-Title':'PremortemAI'
+    },
+    body:JSON.stringify({ model:S.model, messages, temperature:0.65, max_tokens:maxTokens })
+  });
+  if (!r.ok) {
+    const e = await r.json().catch(()=>({}));
+    throw new Error(e.error?.message || `HTTP ${r.status}`);
+  }
+  return (await r.json()).choices?.[0]?.message?.content || '';
 }
 
-function renderModeCard(m, i) {
-  const sevClass = { alta: 'badge-red', media: 'badge-orange', baja: 'badge-green' }[m.severity] || 'badge-orange';
-  const probClass = { alta: 'badge-red', media: 'badge-orange', baja: 'badge-green' }[m.probability] || 'badge-orange';
-
-  if (m.editing) {
-    return `<div class="mode-card editing" id="mode-${m.id}">
+// ══════════════════════════════════════════════
+// REVIEW / EDIT MODES
+// ══════════════════════════════════════════════
+function renderModes() {
+  document.getElementById('modesList').innerHTML =
+    S.modes.map((m,i) => modeCard(m,i)).join('');
+}
+function modeCard(m,i) {
+  const sc = {alta:'badge-high',media:'badge-med',baja:'badge-low'};
+  if (m.editing) return `
+    <div class="mode-card editing" id="mc-${m.id}">
       <div class="mode-header">
         <div class="mode-num">${i+1}</div>
-        <input class="mode-title-input" value="${esc(m.title)}" id="et-${m.id}" style="flex:1"/>
+        <div style="flex:1"><input class="mode-title-edit" id="et-${m.id}" value="${esc(m.title)}"/></div>
       </div>
-      <textarea class="mode-desc-input" id="ed-${m.id}">${esc(m.description)}</textarea>
+      <textarea class="mode-desc-edit" id="ed-${m.id}">${esc(m.description)}</textarea>
       <div class="mode-actions">
         <button class="btn-primary" onclick="saveEdit(${m.id})" style="padding:6px 14px;font-size:12px">Guardar</button>
         <button class="btn-secondary" onclick="cancelEdit(${m.id})" style="padding:6px 14px;font-size:12px">Cancelar</button>
       </div>
     </div>`;
-  }
-
-  const warningsHtml = m.warnings.length ? `
-    <div class="warnings-list">
-      ${m.warnings.map(w => `<div class="warning-item">${esc(w)}</div>`).join('')}
-    </div>` : '';
-
-  const assumptionHtml = m.assumption ? `
-    <div class="assumption-box">
-      <strong>Supuesto subyacente</strong>
-      ${esc(m.assumption)}
-    </div>` : '';
-
-  return `<div class="mode-card" id="mode-${m.id}">
-    <div class="mode-header">
-      <div class="mode-num">${i+1}</div>
-      <div class="mode-title">${esc(m.title)}</div>
-    </div>
-    <div class="mode-desc">${esc(m.description)}</div>
-    ${assumptionHtml}
-    ${warningsHtml}
-    <div class="mode-meta">
-      <span class="badge ${sevClass}">Sev: ${m.severity}</span>
-      <span class="badge ${probClass}">Prob: ${m.probability}</span>
-    </div>
-    <div class="mode-actions">
-      <button class="btn-ghost" onclick="startEdit(${m.id})">✏ Editar</button>
-      <button class="btn-danger" onclick="deleteMode(${m.id})">Eliminar</button>
-    </div>
-  </div>`;
-}
-
-function startEdit(id) {
-  const m = state.modes.find(x => x.id === id);
-  if (m) { m.editing = true; renderModes(); }
-}
-
-function saveEdit(id) {
-  const m = state.modes.find(x => x.id === id);
-  if (m) {
-    m.title = document.getElementById('et-' + id).value.trim() || m.title;
-    m.description = document.getElementById('ed-' + id).value.trim() || m.description;
-    m.editing = false;
-    renderModes();
-  }
-}
-
-function cancelEdit(id) {
-  const m = state.modes.find(x => x.id === id);
-  if (m) { m.editing = false; renderModes(); }
-}
-
-function deleteMode(id) {
-  state.modes = state.modes.filter(x => x.id !== id);
-  renderModes();
-}
-
-function toggleAddForm() {
-  const f = document.getElementById('addModeForm');
-  f.classList.toggle('open');
-  if (f.classList.contains('open')) {
-    document.getElementById('newModeTitle').focus();
-  }
-}
-
-function addManualMode() {
-  const title = document.getElementById('newModeTitle').value.trim();
-  const desc = document.getElementById('newModeDesc').value.trim();
-  if (!title) { showToast('Escribí el título del modo de fallo', 'error'); return; }
-  state.modes.push({
-    id: Date.now(),
-    title, description: desc,
-    assumption: '', warnings: [],
-    severity: 'media', probability: 'media',
-    mitigation: '', editing: false
-  });
-  document.getElementById('newModeTitle').value = '';
-  document.getElementById('newModeDesc').value = '';
-  document.getElementById('addModeForm').classList.remove('open');
-  renderModes();
-  showToast('Modo de fallo agregado', 'success');
-}
-
-// ============================================================
-// PRIORITIZE
-// ============================================================
-function renderPrioritize() {
-  const list = document.getElementById('prioritizeList');
-  list.innerHTML = state.modes.map((m, i) => `
-    <div class="mode-card">
+  return `
+    <div class="mode-card" id="mc-${m.id}">
       <div class="mode-header">
         <div class="mode-num">${i+1}</div>
         <div class="mode-title">${esc(m.title)}</div>
       </div>
-      <div class="mode-desc" style="font-size:12px;margin-bottom:12px">${esc(m.description.substring(0,120))}${m.description.length>120?'...':''}</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-        <div>
-          <div class="matrix-label">Severidad</div>
-          <div class="sev-prob-row">
-            ${['alta','media','baja'].map(v => `
-              <button class="sev-btn ${m.severity===v?'sel-'+v:''}" onclick="setAttr(${m.id},'severity','${v}')">${v}</button>
-            `).join('')}
-          </div>
-        </div>
-        <div>
-          <div class="matrix-label">Probabilidad</div>
-          <div class="sev-prob-row">
-            ${['alta','media','baja'].map(v => `
-              <button class="prob-btn ${m.probability===v?'sel-'+v:''}" onclick="setAttr(${m.id},'probability','${v}')">${v}</button>
-            `).join('')}
-          </div>
-        </div>
+      <div class="mode-desc">${esc(m.description)}</div>
+      ${m.assumption?`<div class="assumption-box"><strong>Supuesto subyacente</strong>${esc(m.assumption)}</div>`:''}
+      ${m.warnings.length?`<div style="margin-top:6px">${m.warnings.map(w=>`<div class="warning-item">${esc(w)}</div>`).join('')}</div>`:''}
+      <div class="mode-meta">
+        <span class="badge ${sc[m.severity]}">Sev: ${m.severity}</span>
+        <span class="badge ${sc[m.probability]}">Prob: ${m.probability}</span>
       </div>
-    </div>
-  `).join('');
+      <div class="mode-actions">
+        <button class="btn-ghost" onclick="startEdit(${m.id})">✏ Editar</button>
+        <button class="btn-danger" onclick="deleteMode(${m.id})">Eliminar</button>
+      </div>
+    </div>`;
 }
-
-function setAttr(id, attr, val) {
-  const m = state.modes.find(x => x.id === id);
-  if (m) { m[attr] = val; renderPrioritize(); }
-}
-
-// ============================================================
-// SYNTHESIZE
-// ============================================================
-async function goSynthesize() {
-  goTo('synthesize');
-  document.getElementById('synthesisActions').style.display = 'none';
-
-  try {
-    const synthesis = await generateSynthesis();
-    state.synthesis = synthesis;
-    renderSynthesis(synthesis);
-    document.getElementById('synthesisActions').style.display = 'flex';
-  } catch(e) {
-    // Fallback: auto-synthesize without AI
-    state.synthesis = autoSynthesize();
-    renderSynthesis(state.synthesis);
-    document.getElementById('synthesisActions').style.display = 'flex';
+function startEdit(id) { const m=S.modes.find(x=>x.id===id); if(m){m.editing=true;renderModes();} }
+function saveEdit(id) {
+  const m=S.modes.find(x=>x.id===id);
+  if(m){
+    m.title=document.getElementById('et-'+id).value.trim()||m.title;
+    m.description=document.getElementById('ed-'+id).value.trim()||m.description;
+    m.editing=false; renderModes();
   }
 }
-
-async function generateSynthesis() {
-  const modesText = state.modes.map((m, i) =>
-    `${i+1}. ${m.title} (Sev:${m.severity}, Prob:${m.probability})\n   ${m.description}\n   Supuesto: ${m.assumption}`
-  ).join('\n\n');
-
-  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${state.apiKey}`,
-      'Content-Type': 'application/json',
-      'HTTP-Referer': 'https://github.com/adrianlerer/premortem-ai',
-      'X-Title': 'PremortemAI'
-    },
-    body: JSON.stringify({
-      model: state.model,
-      messages: [{
-        role: 'system',
-        content: `Sos un analista experto en premortem. Dado un plan y sus modos de fallo priorizados, generás una síntesis ejecutiva.
-Respondé SOLO con JSON válido, sin texto adicional, sin markdown.
-Formato:
-{
-  "most_likely": "Descripción del fallo más probable y por qué (2-3 oraciones)",
-  "most_dangerous": "Descripción del fallo más peligroso aunque sea menos probable (2-3 oraciones)",
-  "hidden_assumption": "El supuesto más peligroso que el usuario probablemente no cuestionó (1-2 oraciones)",
-  "revised_plan": ["Revisión concreta #1 (accionable esta semana)", "Revisión concreta #2", "Revisión concreta #3"],
-  "checklist": ["Item de verificación pre-lanzamiento #1", "#2", "#3", "#4"]
-}`
-      }, {
-        role: 'user',
-        content: `PLAN: ${state.plan.title}\n\nDESCRIPCIÓN: ${state.plan.desc}\n\nMODOS DE FALLO:\n${modesText}\n\nGenerá la síntesis como JSON.`
-      }],
-      temperature: 0.5,
-      max_tokens: 1500
-    })
+function cancelEdit(id){ const m=S.modes.find(x=>x.id===id); if(m){m.editing=false;renderModes();} }
+function deleteMode(id){ S.modes=S.modes.filter(x=>x.id!==id); renderModes(); }
+function toggleAdd(){ document.getElementById('addForm').classList.toggle('open'); }
+function addMode(){
+  const t=document.getElementById('newTitle').value.trim();
+  if(!t){toast('Escribí el título','error');return;}
+  S.modes.push({
+    id:Date.now(), title:t, description:document.getElementById('newDesc').value.trim(),
+    assumption:'', warnings:[], severity:'media', probability:'media',
+    impact:3, prob:3, editing:false
   });
+  document.getElementById('newTitle').value='';
+  document.getElementById('newDesc').value='';
+  document.getElementById('addForm').classList.remove('open');
+  renderModes(); toast('Modo agregado','success');
+}
 
-  if (!res.ok) throw new Error('API error');
-  const data = await res.json();
-  const content = data.choices?.[0]?.message?.content || '';
+// ══════════════════════════════════════════════
+// ROUND-ROBIN
+// ══════════════════════════════════════════════
+function renderRR(){
+  S.rrIdx = Math.min(S.rrIdx, S.modes.length-1);
+  const m = S.modes[S.rrIdx];
+  if (!m) return;
+  document.getElementById('rrCounter').textContent = `${S.rrIdx+1} / ${S.modes.length}`;
+  document.getElementById('rrTitle').textContent = m.title;
+  document.getElementById('rrDesc').textContent = m.description;
+  document.getElementById('rrNextBtn').textContent =
+    S.rrIdx < S.modes.length-1 ? 'Siguiente →' : 'Ir a Priorización →';
+}
+function rrNext(){
+  if (S.rrIdx < S.modes.length-1){ S.rrIdx++; renderRR(); }
+  else goTo('prioritize');
+}
+function rrPrev(){ if(S.rrIdx>0){S.rrIdx--;renderRR();} }
+
+// ══════════════════════════════════════════════
+// PRIORITIZE
+// ══════════════════════════════════════════════
+function renderPrioritize(){
+  document.getElementById('prioritizeList').innerHTML = S.modes.map((m,i) => {
+    const score = m.impact * m.prob;
+    const sc = score>=15?'score-high':score>=8?'score-med':'score-low';
+    return `
+      <div class="mode-card">
+        <div class="mode-header">
+          <div class="mode-num">${i+1}</div>
+          <div class="mode-title">${esc(m.title)}</div>
+          <span class="score-pill ${sc}" id="sp-${m.id}">Score: ${score}</span>
+        </div>
+        <div class="mode-desc" style="font-size:12px;margin-bottom:10px">${esc(m.description.substring(0,100))}${m.description.length>100?'...':''}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <div class="label" style="margin-bottom:4px">Impacto (1-5)</div>
+            <div class="rate-group">${[1,2,3,4,5].map(v=>`
+              <button class="rate-btn ${m.impact===v?'sel-'+v:''}"
+                onclick="setScore(${m.id},'impact',${v})">${v}</button>`).join('')}
+            </div>
+          </div>
+          <div>
+            <div class="label" style="margin-bottom:4px">Probabilidad (1-5)</div>
+            <div class="rate-group">${[1,2,3,4,5].map(v=>`
+              <button class="rate-btn ${m.prob===v?'sel-'+v:''}"
+                onclick="setScore(${m.id},'prob',${v})">${v}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+function setScore(id, attr, val){
+  const m=S.modes.find(x=>x.id===id);
+  if(m){ m[attr]=val; renderPrioritize(); }
+}
+
+// ══════════════════════════════════════════════
+// SYNTHESIZE
+// ══════════════════════════════════════════════
+async function goSynthesize(){
+  goTo('synthesize');
+  document.getElementById('synthActions').style.display='none';
+  try {
+    S.synth = await aiSynth();
+  } catch {
+    S.synth = autoSynth();
+  }
+  renderSynth(S.synth);
+  document.getElementById('synthActions').style.display='flex';
+}
+
+async function aiSynth(){
+  const sorted = [...S.modes].sort((a,b)=>b.impact*b.prob - a.impact*a.prob);
+  const text = sorted.map((m,i)=>
+    `${i+1}. ${m.title} (Score:${m.impact*m.prob})\n${m.description}\nSupuesto: ${m.assumption}`
+  ).join('\n\n');
+  const content = await orFetch([{
+    role:'system',
+    content:`Sos un analista de premortem. Dado un plan y sus modos de fallo priorizados, generás una síntesis ejecutiva.
+Respondé SOLO con JSON válido, sin texto extra ni markdown.
+{"most_likely":"El fallo más probable y por qué (2 oraciones)","most_dangerous":"El fallo más peligroso aunque sea menos probable (2 oraciones)","hidden_assumption":"El supuesto más peligroso que el usuario no cuestionó (1 oración)","revised_plan":["Revisión accionable 1","Revisión accionable 2","Revisión accionable 3"],"checklist":["Item pre-lanzamiento 1","Item 2","Item 3","Item 4"]}`
+  },{
+    role:'user',
+    content:`PLAN: ${S.plan.title}\n${S.plan.desc}\n\nMODOS DE FALLO:\n${text}\n\nGenerá la síntesis JSON.`
+  }], 1200);
   const match = content.match(/\{[\s\S]*\}/);
-  if (!match) throw new Error('No JSON');
+  if(!match) throw new Error('no JSON');
   return JSON.parse(match[0]);
 }
 
-function autoSynthesize() {
-  // Fallback: pick by severity+probability score
-  const scored = state.modes.map(m => ({
-    ...m,
-    score: (m.severity==='alta'?3:m.severity==='media'?2:1) +
-           (m.probability==='alta'?3:m.probability==='media'?2:1)
-  })).sort((a,b) => b.score - a.score);
-
-  const mostDangerous = scored.find(m => m.severity === 'alta') || scored[0];
-  const mostLikely = scored.find(m => m.probability === 'alta') || scored[0];
-
+function autoSynth(){
+  const s = [...S.modes].sort((a,b)=>b.impact*b.prob-a.impact*a.prob);
   return {
-    most_likely: mostLikely.title + ': ' + mostLikely.description,
-    most_dangerous: mostDangerous.title + ': ' + mostDangerous.description,
-    hidden_assumption: scored[0]?.assumption || 'Revisar los supuestos subyacentes de cada modo de fallo.',
-    revised_plan: scored.slice(0,3).map(m => `Mitigar: ${m.title}`),
-    checklist: [
-      'Verificar supuestos de demanda con datos reales antes del cierre',
-      'Confirmar estructura legal y protecciones contractuales',
-      'Establecer hitos de salida si KPIs no se alcanzan en 90 días',
-      'Documentar plan de contingencia para el modo de fallo más probable'
-    ]
+    most_likely: s[0]?.title+': '+s[0]?.description,
+    most_dangerous: (s.find(m=>m.impact>=4)||s[0])?.title+': '+(s.find(m=>m.impact>=4)||s[0])?.description,
+    hidden_assumption: s[0]?.assumption||'Revisar los supuestos de cada modo de fallo.',
+    revised_plan: s.slice(0,3).map(m=>`Mitigar: ${m.title}`),
+    checklist: ['Verificar supuestos de demanda con datos reales','Confirmar estructura legal y protecciones','Establecer KPIs de salida para los primeros 90 días','Documentar plan de contingencia para el fallo más probable']
   };
 }
 
-function renderSynthesis(s) {
+function renderSynth(s){
   document.getElementById('synthesisContent').innerHTML = `
-    <div class="synth-block">
-      <div class="synth-label likely">⚠ Fallo más probable</div>
-      <div class="synth-content">${esc(s.most_likely)}</div>
-    </div>
-    <div class="synth-block">
-      <div class="synth-label danger">🔴 Fallo más peligroso</div>
-      <div class="synth-content">${esc(s.most_dangerous)}</div>
-    </div>
-    <div class="synth-block">
-      <div class="synth-label hidden">◈ Supuesto oculto</div>
-      <div class="synth-content">${esc(s.hidden_assumption)}</div>
-    </div>
-    <div class="synth-block">
+    <div class="synth-card"><div class="synth-label likely">⚠ Fallo más probable</div><div class="synth-content">${esc(s.most_likely)}</div></div>
+    <div class="synth-card"><div class="synth-label danger">🔴 Fallo más peligroso</div><div class="synth-content">${esc(s.most_dangerous)}</div></div>
+    <div class="synth-card"><div class="synth-label hidden">◈ Supuesto oculto</div><div class="synth-content">${esc(s.hidden_assumption)}</div></div>
+    <div class="synth-card">
       <div class="synth-label action">✦ Plan revisado</div>
       <div class="synth-content">
-        ${(s.revised_plan||[]).map((r,i) => `
-          <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
-            <span style="color:var(--green);font-weight:700;flex-shrink:0">${i+1}.</span>
-            <span>${esc(r)}</span>
-          </div>
-        `).join('')}
+        ${(s.revised_plan||[]).map((r,i)=>`<div class="revision-item"><span class="revision-num">${i+1}.</span><span>${esc(r)}</span></div>`).join('')}
       </div>
     </div>
-    <div class="synth-block">
-      <div class="synth-label" style="color:var(--muted2)">☑ Checklist pre-lanzamiento</div>
+    <div class="synth-card">
+      <div class="synth-label" style="color:var(--muted)">☑ Checklist pre-lanzamiento</div>
       <div class="synth-content">
-        ${(s.checklist||[]).map((c,i) => `
-          <div class="checklist-item">
-            <div class="check-box" onclick="this.classList.toggle('checked')"></div>
-            <span>${esc(c)}</span>
-          </div>
-        `).join('')}
+        ${(s.checklist||[]).map(c=>`<div class="check-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div><span>${esc(c)}</span></div>`).join('')}
       </div>
-    </div>
-  `;
+    </div>`;
 }
 
-// ============================================================
+// ══════════════════════════════════════════════
 // REPORT
-// ============================================================
-function renderReport() {
-  const s = state.synthesis;
-  if (!s) return;
-
-  const now = new Date().toLocaleDateString('es-AR', { year:'numeric', month:'long', day:'numeric' });
-  const highModes = state.modes.filter(m => m.severity === 'alta' || m.probability === 'alta');
-  const otherModes = state.modes.filter(m => m.severity !== 'alta' && m.probability !== 'alta');
-
-  const severityColor = { alta: 'badge-red', media: 'badge-orange', baja: 'badge-green' };
+// ══════════════════════════════════════════════
+function renderReport(){
+  if(!S.synth) return;
+  const s=S.synth;
+  const critical = S.modes.filter(m=>m.impact*m.prob>=15);
+  const medium   = S.modes.filter(m=>{ const sc=m.impact*m.prob; return sc>=8&&sc<15; });
+  const low      = S.modes.filter(m=>m.impact*m.prob<8);
+  const now = new Date().toLocaleDateString('es-AR',{year:'numeric',month:'long',day:'numeric'});
+  const modelName = MODELS.find(m=>m.id===S.model)?.name||S.model;
 
   document.getElementById('reportContent').innerHTML = `
-    <div class="report-summary">
-      <div class="report-title">${esc(state.plan.title)}</div>
-      <div class="report-meta">Premortem · ${now} · ${state.modes.length} modos de fallo · Modelo: ${MODELS.find(m=>m.id===state.model)?.name||state.model}</div>
-
-      <div class="key-insight">
-        <strong style="display:block;font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Si solo hacés una cosa</strong>
-        ${esc(s.revised_plan?.[0] || s.most_likely)}
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
-        <div style="background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.2);border-radius:8px;padding:12px">
-          <div style="font-size:10px;color:var(--orange);font-weight:700;text-transform:uppercase;margin-bottom:6px">Más probable</div>
-          <div style="font-size:12px;line-height:1.5">${esc(s.most_likely.substring(0,120))}${s.most_likely.length>120?'...':''}</div>
-        </div>
-        <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:12px">
-          <div style="font-size:10px;color:var(--red);font-weight:700;text-transform:uppercase;margin-bottom:6px">Más peligroso</div>
-          <div style="font-size:12px;line-height:1.5">${esc(s.most_dangerous.substring(0,120))}${s.most_dangerous.length>120?'...':''}</div>
-        </div>
+    <div class="report-header">
+      <div style="font-size:11px;opacity:.7;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Reporte Premortem</div>
+      <div style="font-size:22px;font-weight:700;letter-spacing:-.3px;margin-bottom:3px">${esc(S.plan.title)}</div>
+      <div style="font-size:12px;opacity:.75">${now} · ${modelName}</div>
+      <div class="report-kpi-grid">
+        <div class="kpi-box"><div class="kpi-num">${S.modes.length}</div><div class="kpi-label">Modos totales</div></div>
+        <div class="kpi-box"><div class="kpi-num">${critical.length}</div><div class="kpi-label">Score ≥ 15</div></div>
+        <div class="kpi-box"><div class="kpi-num">${(s.revised_plan||[]).length}</div><div class="kpi-label">Revisiones</div></div>
       </div>
     </div>
 
-    ${highModes.length ? `
-    <div class="card">
-      <div class="card-title" style="color:var(--red);margin-bottom:12px">🔴 Modos de fallo críticos</div>
-      ${highModes.map((m,i) => `
-        <div style="padding:12px 0;border-bottom:1px solid var(--border)">
-          <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:6px">
-            <div class="mode-num" style="font-size:10px;width:20px;height:20px">${i+1}</div>
-            <div style="font-weight:600;font-size:13px">${esc(m.title)}</div>
-            <span class="badge ${severityColor[m.severity]}" style="margin-left:auto;flex-shrink:0">Sev:${m.severity}</span>
-            <span class="badge ${severityColor[m.probability]}">Prob:${m.probability}</span>
-          </div>
-          <div style="font-size:12px;color:var(--muted2);line-height:1.6;margin-left:28px">${esc(m.description)}</div>
-          ${m.assumption ? `<div class="assumption-box" style="margin-left:28px;margin-top:6px"><strong>Supuesto</strong>${esc(m.assumption)}</div>` : ''}
-        </div>
-      `).join('')}
-    </div>` : ''}
+    <div class="card" style="border-left:3px solid var(--primary)">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--primary);margin-bottom:6px">Si solo hacés una cosa</div>
+      <div style="font-size:15px;font-weight:600;line-height:1.5">${esc(s.revised_plan?.[0]||s.most_likely)}</div>
+    </div>
 
-    ${otherModes.length ? `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+      <div class="card" style="border-top:2px solid var(--risk-med)">
+        <div class="synth-label likely" style="margin-bottom:6px">Más probable</div>
+        <div style="font-size:12px;line-height:1.6;color:var(--muted)">${esc(s.most_likely.substring(0,130))}${s.most_likely.length>130?'...':''}</div>
+      </div>
+      <div class="card" style="border-top:2px solid var(--risk-high)">
+        <div class="synth-label danger" style="margin-bottom:6px">Más peligroso</div>
+        <div style="font-size:12px;line-height:1.6;color:var(--muted)">${esc(s.most_dangerous.substring(0,130))}${s.most_dangerous.length>130?'...':''}</div>
+      </div>
+    </div>
+
+    ${critical.length?`
     <div class="card">
-      <div class="card-title" style="margin-bottom:12px;color:var(--muted2)">Otros modos de fallo</div>
-      ${otherModes.map((m,i) => `
-        <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start">
-          <span class="badge ${severityColor[m.severity]}" style="flex-shrink:0;margin-top:2px">Sev:${m.severity}</span>
-          <div>
-            <div style="font-weight:600;font-size:13px;margin-bottom:3px">${esc(m.title)}</div>
-            <div style="font-size:12px;color:var(--muted2)">${esc(m.description.substring(0,100))}...</div>
+      <div class="card-title" style="color:var(--risk-high);margin-bottom:12px">🔴 Riesgos críticos (Score ≥ 15)</div>
+      ${critical.sort((a,b)=>b.impact*b.prob-a.impact*a.prob).map((m,i)=>`
+        <div style="padding:12px 0;border-bottom:1px solid var(--border)">
+          <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:5px">
+            <div class="mode-num">${i+1}</div>
+            <div style="font-weight:600;font-size:13px;flex:1">${esc(m.title)}</div>
+            <span class="score-pill score-high">Score: ${m.impact*m.prob}</span>
           </div>
-        </div>
-      `).join('')}
-    </div>` : ''}
+          <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-left:34px">${esc(m.description)}</div>
+          ${m.assumption?`<div class="assumption-box" style="margin-left:34px;margin-top:6px"><strong>Supuesto</strong>${esc(m.assumption)}</div>`:''}
+        </div>`).join('')}
+    </div>`:'' }
+
+    ${medium.length||low.length?`
+    <div class="card">
+      <div class="card-title" style="color:var(--muted);margin-bottom:12px">Otros modos de fallo</div>
+      ${[...medium,...low].sort((a,b)=>b.impact*b.prob-a.impact*a.prob).map(m=>`
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border)">
+          <span class="score-pill ${m.impact*m.prob>=8?'score-med':'score-low'}" style="margin-top:1px">Score: ${m.impact*m.prob}</span>
+          <div>
+            <div style="font-weight:600;font-size:13px">${esc(m.title)}</div>
+            <div style="font-size:12px;color:var(--muted)">${esc(m.description.substring(0,90))}...</div>
+          </div>
+        </div>`).join('')}
+    </div>`:'' }
 
     <div class="card">
       <div class="card-title" style="margin-bottom:12px">Plan revisado</div>
-      ${(s.revised_plan||[]).map((r,i) => `
-        <div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
-          <span style="color:var(--green);font-weight:700;font-size:13px;flex-shrink:0">${i+1}.</span>
-          <span style="font-size:13px;line-height:1.6">${esc(r)}</span>
-        </div>
-      `).join('')}
+      ${(s.revised_plan||[]).map((r,i)=>`
+        <div class="revision-item"><span class="revision-num">${i+1}.</span><span style="font-size:13px;line-height:1.6">${esc(r)}</span></div>`).join('')}
     </div>
 
     <div class="card">
-      <div class="card-title" style="margin-bottom:12px">Checklist pre-lanzamiento</div>
-      ${(s.checklist||[]).map(c => `
-        <div class="checklist-item">
+      <div class="card-title" style="margin-bottom:12px">☑ Checklist pre-lanzamiento</div>
+      ${(s.checklist||[]).map(c=>`
+        <div class="check-item">
           <div class="check-box" onclick="this.classList.toggle('checked')"></div>
           <span style="font-size:13px">${esc(c)}</span>
-        </div>
-      `).join('')}
+        </div>`).join('')}
     </div>
 
-    <div style="text-align:center;padding:16px 0;color:var(--muted);font-size:11px">
+    <div style="text-align:center;padding:14px 0;color:var(--muted2);font-size:11px">
       Generado con PremortemAI · Método Gary Klein (HBR 2007) · ${now}
-    </div>
-  `;
+    </div>`;
 }
 
-// ============================================================
+// ══════════════════════════════════════════════
 // HISTORY
-// ============================================================
-function saveToHistory() {
-  const entry = {
-    id: Date.now(),
-    title: state.plan.title,
-    date: new Date().toLocaleDateString('es-AR'),
-    modesCount: state.modes.length,
-    plan: state.plan,
-    modes: state.modes,
-    synthesis: state.synthesis
+// ══════════════════════════════════════════════
+function save(){
+  const e={
+    id:Date.now(), title:S.plan.title,
+    date:new Date().toLocaleDateString('es-AR'),
+    count:S.modes.length, plan:S.plan, modes:S.modes, synth:S.synth
   };
-  state.history.unshift(entry);
-  if (state.history.length > 20) state.history = state.history.slice(0, 20);
-  localStorage.setItem('pm_history', JSON.stringify(state.history));
-  showToast('Guardado en el historial', 'success');
+  S.hist.unshift(e);
+  if(S.hist.length>20) S.hist=S.hist.slice(0,20);
+  localStorage.setItem('pm_hist', JSON.stringify(S.hist));
+  toast('Guardado en historial','success');
 }
-
-function renderHistory() {
-  const list = document.getElementById('historyList');
-  if (!state.history.length) {
-    list.innerHTML = '<div class="empty">No hay premortems guardados aún.<br>Hacé clic en "Nuevo premortem" para empezar.</div>';
+function renderHistory(){
+  const el=document.getElementById('historyList');
+  if(!S.hist.length){
+    el.innerHTML='<div class="empty"><div class="empty-icon">📋</div>No hay premortems guardados aún.<br>Hacé clic en "+ Nuevo premortem" para empezar.</div>';
     return;
   }
-  list.innerHTML = state.history.map(h => `
-    <div class="card" style="cursor:pointer" onclick="loadFromHistory(${h.id})">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start">
-        <div>
-          <div class="card-title">${esc(h.title)}</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:3px">${h.date} · ${h.modesCount} modos de fallo</div>
-        </div>
-        <button class="btn-ghost" onclick="deleteHistory(event,${h.id})">✕</button>
+  el.innerHTML=S.hist.map(h=>`
+    <div class="history-card" onclick="loadHist(${h.id})">
+      <div>
+        <div class="history-title">${esc(h.title)}</div>
+        <div class="history-meta">${h.date} · ${h.count} modos de fallo</div>
       </div>
-    </div>
-  `).join('');
+      <button class="btn-ghost" onclick="delHist(event,${h.id})">✕</button>
+    </div>`).join('');
 }
-
-function loadFromHistory(id) {
-  const h = state.history.find(x => x.id === id);
-  if (!h) return;
-  state.plan = h.plan;
-  state.modes = h.modes;
-  state.synthesis = h.synthesis;
-  renderModes();
+function loadHist(id){
+  const h=S.hist.find(x=>x.id===id);
+  if(!h) return;
+  S.plan=h.plan; S.modes=h.modes; S.synth=h.synth; S.rrIdx=0;
   goTo('report');
 }
-
-function deleteHistory(e, id) {
+function delHist(e,id){
   e.stopPropagation();
-  state.history = state.history.filter(x => x.id !== id);
-  localStorage.setItem('pm_history', JSON.stringify(state.history));
+  S.hist=S.hist.filter(x=>x.id!==id);
+  localStorage.setItem('pm_hist',JSON.stringify(S.hist));
   renderHistory();
 }
 
-// ============================================================
-// PDF EXPORT
-// ============================================================
-function exportPDF() {
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  const w = 190, margin = 10;
-  let y = 20;
-  const lineH = 6;
-
-  const addText = (text, size, bold, color) => {
-    doc.setFontSize(size);
-    doc.setFont('helvetica', bold ? 'bold' : 'normal');
-    doc.setTextColor(...(color || [250,250,250]));
-    const lines = doc.splitTextToSize(String(text), w);
-    lines.forEach(l => {
-      if (y > 275) { doc.addPage(); y = 20; }
-      doc.text(l, margin, y);
-      y += lineH;
+// ══════════════════════════════════════════════
+// PDF
+// ══════════════════════════════════════════════
+function exportPDF(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const W=190, M=10; let y=20;
+  const ln=(t,sz,bold,color)=>{
+    doc.setFontSize(sz); doc.setFont('helvetica',bold?'bold':'normal');
+    doc.setTextColor(...(color||[36,31,21]));
+    doc.splitTextToSize(String(t),W).forEach(l=>{
+      if(y>275){doc.addPage();y=20;}
+      doc.text(l,M,y); y+=sz*.45;
     });
-  };
-
-  // Dark background header
-  doc.setFillColor(9,9,11);
-  doc.rect(0, 0, 210, 297, 'F');
-  doc.setFillColor(20,20,24);
-  doc.rect(0, 0, 210, 50, 'F');
-
-  doc.setFontSize(20); doc.setFont('helvetica','bold');
-  doc.setTextColor(250,250,250);
-  doc.text('PREMORTEM REPORT', margin, 22);
-
-  doc.setFontSize(11); doc.setFont('helvetica','normal');
-  doc.setTextColor(161,161,170);
-  doc.text(state.plan.title, margin, 31);
-  doc.text(new Date().toLocaleDateString('es-AR') + ' · ' + state.modes.length + ' modos de fallo', margin, 38);
-
-  y = 58;
-
-  if (state.synthesis) {
-    const s = state.synthesis;
-    addText('FALLO MÁS PROBABLE', 9, true, [249,115,22]);
-    y+=1; addText(s.most_likely, 10, false, [212,212,216]); y+=4;
-    addText('FALLO MÁS PELIGROSO', 9, true, [239,68,68]);
-    y+=1; addText(s.most_dangerous, 10, false, [212,212,216]); y+=4;
-    addText('SUPUESTO OCULTO', 9, true, [99,102,241]);
-    y+=1; addText(s.hidden_assumption, 10, false, [212,212,216]); y+=4;
-    addText('PLAN REVISADO', 9, true, [34,197,94]);
     y+=1;
-    (s.revised_plan||[]).forEach((r,i) => { addText(`${i+1}. ${r}`, 10, false, [212,212,216]); });
-    y+=6;
+  };
+  const s=S.synth||{};
+  doc.setFillColor(11,102,105); doc.rect(0,0,210,46,'F');
+  doc.setFontSize(20); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+  doc.text('PREMORTEM REPORT',M,20);
+  doc.setFontSize(12); doc.setFont('helvetica','normal'); doc.setTextColor(200,235,235);
+  doc.text(S.plan.title||'',M,30);
+  doc.setFontSize(10); doc.setTextColor(180,220,220);
+  doc.text(`${new Date().toLocaleDateString('es-AR')} · ${S.modes.length} modos de fallo`,M,38);
+  y=54;
+  if(s.most_likely){ln('FALLO MÁS PROBABLE',9,true,[249,115,22]); ln(s.most_likely,10,false,[80,70,55]); y+=3;}
+  if(s.most_dangerous){ln('FALLO MÁS PELIGROSO',9,true,[180,50,50]); ln(s.most_dangerous,10,false,[80,70,55]); y+=3;}
+  if(s.hidden_assumption){ln('SUPUESTO OCULTO',9,true,[11,102,105]); ln(s.hidden_assumption,10,false,[80,70,55]); y+=3;}
+  if(s.revised_plan){
+    ln('PLAN REVISADO',9,true,[56,142,90]);
+    s.revised_plan.forEach((r,i)=>ln(`${i+1}. ${r}`,10,false,[80,70,55]));
+    y+=3;
   }
-
-  addText('MODOS DE FALLO', 11, true, [250,250,250]); y+=2;
-  state.modes.forEach((m, i) => {
-    addText(`${i+1}. ${m.title}`, 10, true, [250,250,250]);
-    addText(`Severidad: ${m.severity} · Probabilidad: ${m.probability}`, 9, false, [113,113,122]);
-    addText(m.description, 9, false, [161,161,170]); y+=3;
+  ln('MODOS DE FALLO',11,true,[36,31,21]); y+=2;
+  S.modes.forEach((m,i)=>{
+    ln(`${i+1}. ${m.title} (Score: ${m.impact*m.prob})`,10,true,[36,31,21]);
+    ln(m.description,9,false,[100,90,75]); y+=2;
   });
-
-  doc.save(`premortem-${state.plan.title.replace(/\s+/g,'-').toLowerCase()}.pdf`);
-  showToast('PDF descargado', 'success');
+  doc.save(`premortem-${(S.plan.title||'report').replace(/\s+/g,'-').toLowerCase()}.pdf`);
+  toast('PDF descargado','success');
 }
 
-// ============================================================
+// ══════════════════════════════════════════════
 // UTILS
-// ============================================================
-function esc(str) {
-  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// ══════════════════════════════════════════════
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(msg,type){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show'+(type?' '+type:'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2800);
 }
 
-function showToast(msg, type) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = 'toast show' + (type ? ' ' + type : '');
-  clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove('show'), 2800);
-}
-
-// ============================================================
+// ══════════════════════════════════════════════
 // INIT
-// ============================================================
-document.addEventListener('DOMContentLoaded', () => {
-  // Pre-fill if key exists
-  if (!state.apiKey) {
-    // Show brief instruction overlay
-  }
-  updateModelBadge();
-  renderHistory();
-  renderSettings();
-  updateSteps('history');
-  document.getElementById('stepsBar').style.display = 'none';
-});
+// ══════════════════════════════════════════════
+renderHistory();
+renderSettings();
 </script>
 </body>
 </html>
